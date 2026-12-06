@@ -55,9 +55,9 @@ export function tooltipVariants({
     // Base styles
     'flex origin-[var(--transform-origin)] flex-col rounded-md bg-kumo-base px-2.5 py-1.5 text-sm text-kumo-default',
     'shadow-md outline-1 outline-kumo-line',
-    'transition-[transform,scale,opacity] duration-base ease-standard motion-reduce:transition-none',
-    'data-[starting-style]:scale-90 data-[starting-style]:opacity-0',
-    'data-[ending-style]:scale-90 data-[ending-style]:opacity-0',
+    'transition-[transform,scale,opacity] duration-fast ease-standard motion-reduce:transition-none',
+    'data-[starting-style]:scale-95 data-[starting-style]:opacity-0',
+    'data-[ending-style]:scale-95 data-[ending-style]:opacity-0',
     'data-[instant]:duration-0',
     // Apply side-specific styles (currently none, but extensible)
     resolveVariant(KUMO_TOOLTIP_VARIANTS.side, side, KUMO_TOOLTIP_DEFAULT_VARIANTS.side).classes,
@@ -192,9 +192,9 @@ export function Tooltip({
             className={cn(
               'flex origin-[var(--transform-origin)] flex-col rounded-md bg-kumo-base px-2.5 py-1.5 text-sm text-kumo-default',
               'shadow-md outline outline-kumo-line',
-              'transition-[transform,scale,opacity] duration-base ease-standard motion-reduce:transition-none',
-              'data-[starting-style]:scale-90 data-[starting-style]:opacity-0',
-              'data-[ending-style]:scale-90 data-[ending-style]:opacity-0',
+              'transition-[transform,scale,opacity] duration-fast ease-standard motion-reduce:transition-none',
+              'data-[starting-style]:scale-95 data-[starting-style]:opacity-0',
+              'data-[ending-style]:scale-95 data-[ending-style]:opacity-0',
               'data-[instant]:duration-0',
               'kumo-tooltip-popup',
             )}
