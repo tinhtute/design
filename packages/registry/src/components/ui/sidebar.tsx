@@ -105,6 +105,38 @@ const SIDEBAR_WIDTH_ICON = '57px';
 const SIDEBAR_EASING = 'cubic-bezier(0.77, 0, 0.175, 1)';
 const SIDEBAR_ANIMATION_DURATION_MS = 250;
 const MOBILE_BREAKPOINT = 768;
+
+/**
+ * Labels stay mounted so the sidebar's overflow-hidden rows can clip them as
+ * the width changes. Fade them quickly instead of leaving hard-clipped glyphs
+ * visible for most of the width animation. The collapse fade starts after a
+ * short delay so text is still present while the rail is wide, then disappears
+ * as the width contraction accelerates; the expand fade starts later, when the
+ * rail is mostly expanded. `visibility` keeps collapsed labels out of the
+ * accessibility tree once the fade completes.
+ */
+const SIDEBAR_LABEL_MOTION_CLASSES = [
+  'transition-[opacity,visibility] duration-fast ease-standard motion-reduce:transition-none',
+  'group-data-[state=collapsed]/sidebar:opacity-0 group-data-[state=collapsed]/sidebar:invisible',
+  'group-data-[state=collapsed]/sidebar:delay-75',
+  'group-not-data-[state=collapsed]/sidebar:delay-100',
+  'group-data-[mobile=true]/sidebar:opacity-100! group-data-[mobile=true]/sidebar:visible!',
+].join(' ');
+
+/**
+ * Menu labels are composable children, so target only direct `<span>` children
+ * of the label row. Media children such as a custom logo image remain anchored
+ * with the leading icon instead of fading with the text.
+ */
+const SIDEBAR_LABEL_CHILD_MOTION_CLASSES = [
+  '[&>span]:transition-[opacity,visibility] [&>span]:duration-fast [&>span]:ease-standard',
+  '[&>span]:motion-reduce:transition-none',
+  'group-data-[state=collapsed]/sidebar:[&>span]:opacity-0 group-data-[state=collapsed]/sidebar:[&>span]:invisible',
+  'group-data-[state=collapsed]/sidebar:[&>span]:delay-75',
+  'group-not-data-[state=collapsed]/sidebar:[&>span]:delay-100',
+  'group-data-[mobile=true]/sidebar:[&>span]:opacity-100! group-data-[mobile=true]/sidebar:[&>span]:visible!',
+].join(' ');
+
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -657,7 +689,11 @@ const SidebarRoot = forwardRef<HTMLElement, SidebarRootProps>(
             maxWidth: 'var(--sidebar-width)',
           }}
           className={cn(
-            'relative flex h-full shrink-0 grow-0 flex-col overflow-hidden bg-(--sidebar-bg) text-kumo-default',
+            // Hidden below the mobile breakpoint: SSR and the first client render
+            // always take this desktop path (useIsMobile's server snapshot is false),
+            // so without this the rail participates in mobile layout/paint before
+            // hydration and causes a large layout shift when replaced.
+            'relative hidden h-full shrink-0 grow-0 flex-col overflow-hidden bg-(--sidebar-bg) text-kumo-default md:flex',
             variant === 'sidebar' &&
               (side === 'left' ? 'border-r border-kumo-line' : 'border-l border-kumo-line'),
             variant === 'floating' && 'm-2 rounded-lg ring ring-kumo-line shadow-lg',
@@ -762,7 +798,12 @@ const SidebarRoot = forwardRef<HTMLElement, SidebarRootProps>(
         data-impeccable-ignore="layout-transition"
         style={{ width: railWidth }}
         className={cn(
-          'group/sidebar relative h-full shrink-0 grow-0',
+          // Hidden below the mobile breakpoint: this rail is the layout-width
+          // driver, and SSR/initial client render always take this desktop path
+          // (useIsMobile's server snapshot is false). Keeping it out of mobile
+          // layout/paint before hydration avoids the large layout shift that
+          // happened when hydration swapped it for the mobile drawer.
+          'group/sidebar relative hidden h-full shrink-0 grow-0 md:block',
           'overflow-visible', // allow content container to overlay when peeking
           'transition-[width] duration-(--sidebar-animation-duration) ease-(--sidebar-easing)',
           'motion-reduce:transition-none',
@@ -794,7 +835,9 @@ const SidebarRoot = forwardRef<HTMLElement, SidebarRootProps>(
                 data-impeccable-ignore="layout-transition"
                 style={{ width: contentWidth }}
                 className={cn(
-                  'flex h-full flex-col',
+                  // Hidden below the mobile breakpoint (mirrors the rail): this
+                  // fixed-width overlay must not paint on mobile before hydration.
+                  'hidden h-full flex-col md:flex',
                   'min-w-0 overflow-hidden whitespace-nowrap',
                   'bg-(--sidebar-bg) text-kumo-default',
                   borderClasses,
@@ -1103,6 +1146,7 @@ const SidebarGroupLabel = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<'d
         <div
           className={cn(
             'mt-4 mb-2 truncate px-3 text-sm font-medium text-kumo-subtle',
+            SIDEBAR_LABEL_MOTION_CLASSES,
             // First group: less top margin
             '[[data-sidebar=group]:first-child_&]:mt-2',
           )}
@@ -1340,7 +1384,12 @@ const SidebarMenuButton = forwardRef<HTMLButtonElement, SidebarMenuButtonProps>(
         )}
       >
         {iconNode}
-        <span className={cn('flex min-w-0 flex-1 items-center gap-2 overflow-hidden text-left')}>
+        <span
+          className={cn(
+            'flex min-w-0 flex-1 items-center gap-2 overflow-hidden text-left',
+            SIDEBAR_LABEL_CHILD_MOTION_CLASSES,
+          )}
+        >
           {React.Children.map(children, (child) =>
             typeof child === 'string' || typeof child === 'number' ? (
               <span className="truncate">{child}</span>
@@ -1470,8 +1519,8 @@ const SidebarMenuBadge = forwardRef<HTMLSpanElement, ComponentPropsWithoutRef<'s
       className={cn(
         'inline-flex shrink-0 items-center rounded-full border border-dashed border-kumo-line',
         'px-1.5 py-0.5 text-[11px]/none font-medium text-kumo-strong select-none',
-        // Hidden when collapsed
-        'group-data-[state=collapsed]/sidebar:hidden',
+        // Fades with the label row instead of popping out when collapsed
+        SIDEBAR_LABEL_MOTION_CLASSES,
         className,
       )}
       {...props}
@@ -1583,7 +1632,12 @@ const SidebarMenuSubButton = forwardRef<HTMLButtonElement, SidebarMenuSubButtonP
     );
 
     const content = (
-      <span className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden text-left">
+      <span
+        className={cn(
+          'flex min-w-0 flex-1 items-center gap-2 overflow-hidden text-left',
+          SIDEBAR_LABEL_CHILD_MOTION_CLASSES,
+        )}
+      >
         {React.Children.map(children, (child) =>
           typeof child === 'string' || typeof child === 'number' ? (
             <span className="truncate">{child}</span>
@@ -1817,7 +1871,7 @@ const SidebarRail = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<'butt
         aria-label="Toggle sidebar"
         tabIndex={-1}
         className={cn(
-          'absolute inset-y-0 z-1 hidden w-4 -translate-x-1/2 cursor-pointer transition-all',
+          'absolute inset-y-0 z-1 hidden w-4 -translate-x-1/2 cursor-pointer',
           'after:absolute after:inset-y-0 after:left-1/2 after:w-0.5',
           'hover:after:bg-kumo-brand/20',
           'group-data-[side=left]/sidebar-wrapper:right-0',
@@ -2250,18 +2304,24 @@ function SidebarMenuChevron({ className }: { className?: string }) {
   const { isOpen, isCollapsible } = useContext(SidebarCollapseContext);
 
   return (
-    <HugeiconsIcon
-      icon={CaretRightIcon}
-      size={12}
-      strokeWidth={2}
+    <span
       className={cn(
-        'ml-auto shrink-0 opacity-40 transition-[transform,rotate,opacity] duration-base ease-standard motion-reduce:transition-none group-hover/menu-button:opacity-100',
-        isCollapsible && isOpen && 'rotate-90',
-        // Hidden when sidebar is collapsed
-        'group-data-[state=collapsed]/sidebar:hidden',
-        className,
+        'ml-auto inline-flex size-3 shrink-0 items-center justify-center',
+        // Fades with the label row instead of popping out when collapsed
+        SIDEBAR_LABEL_MOTION_CLASSES,
       )}
-    />
+    >
+      <HugeiconsIcon
+        icon={CaretRightIcon}
+        size={12}
+        strokeWidth={2}
+        className={cn(
+          'shrink-0 opacity-40 transition-[transform,rotate,opacity] duration-base ease-standard motion-reduce:transition-none group-hover/menu-button:opacity-100',
+          isCollapsible && isOpen && 'rotate-90',
+          className,
+        )}
+      />
+    </span>
   );
 }
 
