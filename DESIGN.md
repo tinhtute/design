@@ -5,14 +5,16 @@
 ## Brand Identity
 
 - Project: `mono` / `@tinhtute/design`
-- Primary Brand: cyan-700 (`oklch(52% 0.105 223.128)`) light, mixed with 10% black in dark (`--primary` / `--kumo-brand`); hover and light links use cyan-800, dark links use cyan-400
+- Light is the design target; dark is derived.
+- Primary Brand: navy `#124b68` (≈ `oklch(39.17% 0.0748 236)`) with a white label in light; `oklch(72% 0.08 235)` with a dark ink label (`oklch(14.5% 0 0)`) in dark (`--primary` / `--primary-foreground` / `--kumo-brand`)
+- Links use `--primary` in both modes (`--text-color-kumo-link`); hover uses `oklch(33% 0.065 236)` light and `oklch(78% 0.07 235)` dark (`--kumo-brand-hover`)
 - Focus Ring: `oklch(15% 0 0)` light, `oklch(93.5% 0 0)` dark (`--kumo-focus`)
 - Border & Line: `oklch(14.5% 0 0 / 0.1)` light, `oklch(32% 0 0)` dark (`--border` / `--kumo-line`)
 - Hairline: `oklch(93.5% 0 0)` light, `oklch(26.9% 0 0)` dark (`--kumo-hairline`)
 
 ## Typography
 
-- Sans: Archivo, ui-sans-serif, system-ui, sans-serif (`--font-sans`)
+- Sans: Mona Sans, ui-sans-serif, system-ui, sans-serif (`--font-sans`)
 - Mono: Google Sans Code, ui-monospace, monospace (`--font-mono`)
 - Serif / heading: Literata, ui-serif, Georgia, serif (`--font-serif`, `--font-heading`)
 - Headings: Semibold, default tracking (Kumo `font-tracking`), fluid scale
@@ -21,26 +23,49 @@
 ## Color Tokens
 
 Resolved from the [Kumo UI 2.19.1 theme](https://github.com/cloudflare/kumo/blob/2217abe5963665947dcdb4836148bee6a7d6f4d8/packages/kumo/src/styles/theme-kumo.css)
-and its deployed Tailwind primitives. Only blue used for primary actions and links becomes cyan; the orange brand text, status, badge, and chart hues are separate roles.
+and its deployed Tailwind primitives. Only blue used for primary actions and links becomes the navy primary; the orange brand text, status, badge, and chart hues are separate roles.
 
 The old theme used the same value for line and hairline and paired muted,
 warm dark surfaces with dimmer body text. Kumo separates the borders and
 stacks neutral canvas, elevated, recessed, base, and control surfaces.
-Dark default text on base goes from 8.33:1 to 17.58:1, and white on the
-dark primary button goes from 2.45:1 to 6.61:1.
+Dark default text on base goes from 8.33:1 to 17.58:1. The primary button
+label keeps at least 4.5:1 on every part of its fill: white on navy is
+9.41:1 (7.67:1 on the gradient start, 6.37:1 on hover), and dark ink on the
+dark primary is 8.10:1 (8.82:1 and 9.38:1).
 
-| Role                       | Light               | Dark               |
-| -------------------------- | ------------------- | ------------------ |
-| Canvas (showroom and demo) | `oklch(98.75% 0 0)` | `oklch(10% 0 0)`   |
-| Elevated                   | `oklch(98% 0 0)`    | `oklch(12% 0 0)`   |
-| Recessed                   | `oklch(96.5% 0 0)`  | `oklch(15% 0 0)`   |
-| Base (`--background`)      | `#fff`              | `oklch(17% 0 0)`   |
-| Control                    | `#fff`              | `oklch(20.5% 0 0)` |
-| Default text               | `oklch(20.5% 0 0)`  | `oklch(97% 0 0)`   |
-| Subtle text                | `oklch(55.6% 0 0)`  | `oklch(70.8% 0 0)` |
-| Placeholder text           | `#767676`           | `#808080`          |
+| Role                       | Light               | Dark                |
+| -------------------------- | ------------------- | ------------------- |
+| Canvas (showroom and demo) | `oklch(98.75% 0 0)` | `var(--background)` |
+| Elevated                   | `oklch(98% 0 0)`    | `oklch(20% 0 0)`    |
+| Recessed                   | `oklch(96.5% 0 0)`  | `oklch(15% 0 0)`    |
+| Base (`--background`)      | `#fff`              | `oklch(17% 0 0)`    |
+| Control                    | `#fff`              | `oklch(20.5% 0 0)`  |
+| Default text               | `oklch(20.5% 0 0)`  | `oklch(97% 0 0)`    |
+| Subtle text                | `oklch(55.6% 0 0)`  | `oklch(78% 0 0)`    |
+| Tertiary text              | `oklch(55.8% 0 0)`  | `oklch(65% 0 0)`    |
+| Placeholder text           | `#767676`           | `#808080`           |
 
 - Status Hues: Success (green), Warning (amber), Danger (crimson), Info (sky blue)
+
+### Text ramp
+
+Three steps, each at least 4.5:1 on base (`--background`):
+
+| Step                                                          | Light                       | Dark                      |
+| ------------------------------------------------------------- | --------------------------- | ------------------------- |
+| Default (`text-kumo-default`)                                 | `oklch(20.5% 0 0)`, 17.93:1 | `oklch(97% 0 0)`, 17.58:1 |
+| Subtle (`text-kumo-subtle`, `--muted-foreground`)             | `oklch(55.6% 0 0)`, 4.74:1  | `oklch(78% 0 0)`, 9.56:1  |
+| Tertiary (`text-kumo-tertiary`, `--text-color-kumo-tertiary`) | `oklch(55.8% 0 0)`, 4.67:1  | `oklch(65% 0 0)`, 5.93:1  |
+
+Light subtle text already sits near the 4.5:1 floor on `#fff`, so light
+tertiary is only 0.2 L lighter than subtle.
+
+### Dark surface ladder
+
+- Canvas is the page background: `--kumo-canvas` = `--background` = `oklch(17% 0 0)`. There is no darker shell layer.
+- The sidebar sits on the canvas (`--sidebar` = `oklch(17% 0 0)`) and is separated by a `--kumo-line` border, not by a darker fill.
+- Headers and cards sit 3 L points above the canvas: `--card` (`LayerCard` surfaces, `bg-card`) and `--kumo-elevated` (card headers, table stripes) = `oklch(20% 0 0)`. In light both stay at their old values (`#fff`, `oklch(98% 0 0)`). Controls stay at `oklch(20.5% 0 0)`.
+- Recessed wells (`oklch(15% 0 0)`) and popovers (`oklch(12% 0 0)`) are unchanged.
 
 ### Contrast exceptions
 
@@ -57,7 +82,7 @@ the light syntax colors do not need an override.
 ## Layout & Rhythm
 
 - Spacing unit: 4px (`0.25rem`) base increment
-- Radius: Default `0.375rem` (`6px`), scaled proportionally
+- Radius: Default `0.125rem` (`2px`), scaled proportionally by `radiusScale`
 - Elevation: Multi-layer subtle box shadows (`shadow-sm`, `shadow-md`)
 
 ## Layout grid

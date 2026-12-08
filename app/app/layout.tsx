@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { Archivo, Google_Sans_Code, Literata } from 'next/font/google';
+import { Google_Sans_Code, Literata, Mona_Sans } from 'next/font/google';
 import './globals.css';
 
-const fontSans = Archivo({
+const fontSans = Mona_Sans({
   subsets: ['latin', 'vietnamese'],
   variable: '--font-sans',
   display: 'swap',
