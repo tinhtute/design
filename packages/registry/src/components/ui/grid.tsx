@@ -48,6 +48,10 @@ export const KUMO_GRID_VARIANTS = {
       classes: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
       description: 'Grid items stack on small screens, 2 across on medium, 4 across on large',
     },
+    hero: {
+      classes: 'grid-cols-1 lg:grid-cols-[1.1fr_1fr]',
+      description: 'Lead section: stacks below large screens, then a 1.1fr / 1fr split',
+    },
   },
   gap: {
     none: {
@@ -114,6 +118,7 @@ export interface GridProps extends React.HTMLAttributes<HTMLDivElement> {
    * - `"4up"` — 1 → 2 → 3 → 4 cols
    * - `"6up"` — 2 → 3 → 4 → 6 cols
    * - `"1-2-4up"` — 1 → 2 → 4 cols
+   * - `"hero"` — 1 col → 1.1fr / 1fr split at lg
    */
   variant?: KumoGridVariant | undefined;
 }
