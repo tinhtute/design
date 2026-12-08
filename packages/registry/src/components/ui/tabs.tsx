@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Adapted from cloudflare/kumo (MIT), commit a5800aa3c484ebc58788dce6a0d5eabfd6c00dcf.
  */
@@ -117,26 +119,26 @@ export type TabsItem = {
  */
 export type TabsProps = KumoTabsVariantsProps & {
   /** Array of tab items to render. */
-  tabs?: TabsItem[];
+  tabs?: TabsItem[] | undefined;
   /** Controlled value. When set, component becomes controlled. */
-  value?: string;
+  value?: string | undefined;
   /** Default selected value for uncontrolled mode. Ignored when `value` is set. */
-  selectedValue?: string;
+  selectedValue?: string | undefined;
   /** Callback fired when the active tab changes. */
-  onValueChange?: (value: string) => void;
+  onValueChange?: ((value: string) => void) | undefined;
   /**
    * When `true`, tabs are activated immediately upon receiving focus via arrow keys.
    * When `false` (default), tabs receive focus but require Enter/Space to activate.
    */
-  activateOnFocus?: boolean;
+  activateOnFocus?: boolean | undefined;
   /** Additional CSS classes for the root element. */
-  className?: string;
+  className?: string | undefined;
   /** Additional CSS classes for the tab list element. */
-  listClassName?: string;
+  listClassName?: string | undefined;
   /** Additional CSS classes for the indicator element. */
-  indicatorClassName?: string;
+  indicatorClassName?: string | undefined;
   /** Labels for internationalization of aria-labels. All labels have English defaults. */
-  labels?: TabsLabels;
+  labels?: TabsLabels | undefined;
 };
 
 /**

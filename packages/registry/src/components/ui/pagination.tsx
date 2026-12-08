@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Adapted from cloudflare/kumo (MIT), commit a5800aa3c484ebc58788dce6a0d5eabfd6c00dcf.
  */
@@ -109,9 +111,9 @@ export function paginationVariants({
 
 interface PaginationContextValue {
   page: number;
-  perPage?: number;
-  totalCount?: number;
-  hasNextPage?: boolean;
+  perPage?: number | undefined;
+  totalCount?: number | undefined;
+  hasNextPage?: boolean | undefined;
   maxPage: number;
   pageShowingRange: string;
   setPage: (page: number) => void;
@@ -138,8 +140,8 @@ export interface PaginationInfoProps {
   /** Custom render function for the info text */
   children?: (props: {
     page: number;
-    perPage?: number;
-    totalCount?: number;
+    perPage?: number | undefined;
+    totalCount?: number | undefined;
     pageShowingRange: string;
   }) => ReactNode;
   /** Additional CSS classes */
@@ -389,14 +391,14 @@ interface PaginationBaseProps {
    */
   page?: number;
   /** Number of items displayed per page. */
-  perPage?: number;
+  perPage?: number | undefined;
   /** Total number of items across all pages. */
-  totalCount?: number;
+  totalCount?: number | undefined;
   /**
    * Whether another page exists when the total count is unknown. Ignored when
    * `totalCount` is provided. Unknown totals use sequential controls only.
    */
-  hasNextPage?: boolean;
+  hasNextPage?: boolean | undefined;
   /** Additional CSS classes for the container */
   className?: string;
   /**
@@ -468,8 +470,8 @@ export interface PaginationLegacyProps extends PaginationBaseProps, KumoPaginati
   /** @deprecated Use Pagination.Info with children prop instead */
   text?: (props: {
     page?: number;
-    perPage?: number;
-    totalCount?: number;
+    perPage?: number | undefined;
+    totalCount?: number | undefined;
     pageShowingRange: string;
   }) => ReactNode;
 }

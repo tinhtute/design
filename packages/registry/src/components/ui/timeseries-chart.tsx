@@ -14,19 +14,19 @@ export interface TimeseriesMarker {
   /** Unix timestamp in milliseconds. */
   timestamp: number;
   /** Short label shown on/near the marker. */
-  label?: string;
+  label?: string | undefined;
   /** Optional longer tooltip/body text. */
-  description?: string;
+  description?: string | undefined;
   /** Optional marker color. Defaults to a neutral/subtle chart color. */
-  color?: string;
+  color?: string | undefined;
   /** Optional line style. Defaults to dashed. */
   lineStyle?: 'solid' | 'dashed' | 'dotted';
 }
 
 export interface TimeseriesMarkerCluster {
   timestamp: number;
-  label?: string;
-  color?: string;
+  label?: string | undefined;
+  color?: string | undefined;
   lineStyle?: TimeseriesMarker['lineStyle'];
   markers: TimeseriesMarker[];
 }
@@ -76,7 +76,7 @@ export function buildTimeseriesMarkerAnnotations(
         ...labelStyle,
       },
       data: clusters.map((cluster) => ({
-        name: cluster.label,
+        ...(cluster.label !== undefined && { name: cluster.label }),
         xAxis: cluster.timestamp,
         lineStyle: {
           type: cluster.lineStyle ?? 'dashed',
@@ -112,15 +112,17 @@ export function clusterTimeseriesMarkers(
 
   for (const marker of sorted) {
     const previous = clusters.at(-1);
-    if (previous && marker.timestamp - previous[previous.length - 1].timestamp <= interval) {
+    const last = previous?.at(-1);
+    if (previous && last && marker.timestamp - last.timestamp <= interval) {
       previous.push(marker);
     } else {
       clusters.push([marker]);
     }
   }
 
-  return clusters.map((cluster) => {
+  return clusters.flatMap((cluster) => {
     const first = cluster[0];
+    if (!first) return [];
     return {
       timestamp: first.timestamp,
       label: cluster.length === 1 ? first.label : `${cluster.length} changes`,
@@ -153,7 +155,7 @@ export interface TimeseriesThreshold {
   /** Y-axis value where the threshold line is rendered. */
   value: number;
   /** Optional label shown on/near the threshold line. */
-  label?: string;
+  label?: string | undefined;
   /** Threshold line and label color. */
   color: string;
 }
@@ -181,7 +183,7 @@ export function buildTimeseriesThresholdAnnotations(thresholds: TimeseriesThresh
         formatter: (params: { name?: string }) => params.name ?? '',
       },
       data: thresholds.map((threshold) => ({
-        name: threshold.label,
+        ...(threshold.label !== undefined && { name: threshold.label }),
         yAxis: threshold.value,
         lineStyle: {
           color: threshold.color,
@@ -239,7 +241,7 @@ export type TooltipState = SeriesTooltipState | MarkerTooltipState;
 
 export interface TooltipContentProps {
   state: TooltipState;
-  formatValue?: (v: number) => string;
+  formatValue?: ((v: number) => string | undefined) | undefined;
   formatTimestamp: (ts: number | string | Date) => string;
 }
 
@@ -278,14 +280,14 @@ function MarkerTooltipContent({
   formatTimestamp,
 }: {
   state: MarkerTooltipState;
-  formatValue?: (v: number) => string;
+  formatValue?: ((v: number) => string | undefined) | undefined;
   formatTimestamp: (ts: number | string | Date) => string;
 }) {
   return (
     <>
       {state.markers.length === 1 && (
         <div className="mb-1 text-xs font-semibold text-kumo-default">
-          {formatTimestamp(state.markers[0].timestamp)}
+          {formatTimestamp(state.markers[0]?.timestamp ?? 0)}
         </div>
       )}
       <div className="space-y-1">
@@ -327,7 +329,7 @@ function SeriesTooltipRows({
 }: {
   rows: TooltipRow[];
   hiddenCount: number;
-  formatValue?: (v: number) => string;
+  formatValue?: ((v: number) => string | undefined) | undefined;
 }) {
   return (
     <>
@@ -478,11 +480,11 @@ export interface TimeseriesChartProps {
    */
   enableLegendSelection?: boolean;
   /** Height of the chart in pixels. Defaults to `350`. */
-  height?: number;
+  height?: number | undefined;
   /** Callback fired when user selects a time range via brush selection */
   onTimeRangeChange?: (from: number, to: number) => void;
   /** When `true`, switches the chart to ECharts' built-in dark theme */
-  isDarkMode?: boolean;
+  isDarkMode?: boolean | undefined;
   /**
    * When `true`, renders a vertical gradient fill beneath each line series.
    * The gradient fades from the series' color at the top to transparent at the bottom.
@@ -493,7 +495,7 @@ export interface TimeseriesChartProps {
    * When `true`, hides the chart and displays a skeleton matching the chart
    * type with a subtle shimmer.
    */
-  loading?: boolean;
+  loading?: boolean | undefined;
   /**
    * Accessible description for screen readers. When provided, it is passed to
    * ECharts' `aria.label.description` and announced when the chart receives
@@ -508,7 +510,7 @@ export interface TimeseriesChartProps {
    * Additional options passed as the second argument to `chart.setOption()`.
    * Defaults to `{ notMerge: false, lazyUpdate: true }`.
    */
-  optionUpdateBehavior?: SetOptionOpts;
+  optionUpdateBehavior?: SetOptionOpts | undefined;
 }
 
 const DEFAULT_X_AXIS_TICK_COUNT = 5;
@@ -808,7 +810,8 @@ export const TimeseriesChart = forwardRef<echarts.ECharts | null, TimeseriesChar
         toolbox: { show: false },
         ...(enableLegendSelection ? { legend: { show: false } } : {}),
         xAxis: {
-          name: xAxisName,
+          // Explicit `undefined` clears a previous axis name when ECharts merges options.
+          name: xAxisName as string,
           nameLocation: 'middle' as const,
           nameGap: 30,
           nameTextStyle: { color: axisTextColor },
@@ -826,7 +829,7 @@ export const TimeseriesChart = forwardRef<echarts.ECharts | null, TimeseriesChar
           },
         },
         yAxis: {
-          name: yAxisName,
+          name: yAxisName as string,
           nameLocation: 'middle' as const,
           nameGap: 40,
           nameTextStyle: { color: axisTextColor },
@@ -847,7 +850,7 @@ export const TimeseriesChart = forwardRef<echarts.ECharts | null, TimeseriesChar
               color: gridLineColor,
             },
           },
-          splitNumber: yAxisTickCount,
+          splitNumber: yAxisTickCount as number,
           ...(thresholdExtent && {
             min: (value: { min: number }) => Math.min(value.min, thresholdExtent.min),
             max: (value: { max: number }) => Math.max(value.max, thresholdExtent.max),
@@ -1093,12 +1096,15 @@ function findNearest(data: [number, number][], ts: number): number | null {
     hi = data.length - 1;
   while (lo < hi) {
     const mid = (lo + hi) >> 1;
-    if (data[mid][0] < ts) lo = mid + 1;
+    if ((data[mid]?.[0] ?? Infinity) < ts) lo = mid + 1;
     else hi = mid;
   }
   // Check both neighbours and return the closer one
-  if (lo > 0 && Math.abs(data[lo - 1][0] - ts) < Math.abs(data[lo][0] - ts)) lo--;
-  return data[lo][1];
+  const at = data[lo];
+  const before = data[lo - 1];
+  if (!at) return null;
+  if (before && Math.abs(before[0] - ts) < Math.abs(at[0] - ts)) return before[1];
+  return at[1];
 }
 
 function getTimestamps(data: TimeseriesData[], markers: TimeseriesMarker[] | undefined): number[] {
@@ -1156,6 +1162,7 @@ function isSameMarkerTooltipState(a: MarkerTooltipState, b: MarkerTooltipState):
     a.markers.length === b.markers.length &&
     a.markers.every((marker, i) => {
       const next = b.markers[i];
+      if (!next) return false;
       return (
         marker.timestamp === next.timestamp &&
         marker.label === next.label &&
@@ -1185,6 +1192,7 @@ function isSameTooltipState(a: TooltipState | null, b: TooltipState): boolean {
 function isSameTooltipRows(a: TooltipRow[], b: TooltipRow[]): boolean {
   return a.every((row, i) => {
     const next = b[i];
+    if (!next) return false;
     return row.name === next.name && row.value === next.value && row.color === next.color;
   });
 }
@@ -1212,7 +1220,7 @@ function ChartSkeletonLoader({
   type = 'line',
 }: {
   height: number;
-  isDarkMode?: boolean;
+  isDarkMode?: boolean | undefined;
   type?: 'line' | 'bar';
 }) {
   const id = `kumo-chart-loader-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -1354,7 +1362,7 @@ function colorWithOpacity(color: string, alpha: number): string {
 
   // expand 3-digit → 6-digit
   if (hex.length === 3) {
-    hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+    hex = hex.replace(/./g, (c) => c + c);
   }
 
   // strip 8-digit alpha → keep only 6

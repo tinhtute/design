@@ -64,8 +64,8 @@ const MERCATOR_MAX_LAT = 85.0511;
 const mercatorProjection = geoMercator();
 const DEFAULT_PROJECTION: MapProjection = {
   project: (point) => {
-    const lat = Math.max(-MERCATOR_MAX_LAT, Math.min(MERCATOR_MAX_LAT, point[1]));
-    return mercatorProjection([point[0], lat]) ?? [0, 0];
+    const lat = Math.max(-MERCATOR_MAX_LAT, Math.min(MERCATOR_MAX_LAT, point[1] ?? 0));
+    return mercatorProjection([point[0] ?? 0, lat]) ?? [0, 0];
   },
   unproject: (point) => mercatorProjection.invert?.(point as [number, number]) ?? [0, 0],
 };
@@ -91,6 +91,11 @@ function resolveProjection(
   return projection ?? DEFAULT_PROJECTION;
 }
 
+/** Geo `projection` when one applies, else ECharts' raw `aspectScale: 1`. */
+function withProjection(projection: MapProjection | undefined) {
+  return projection ? { projection } : { aspectScale: 1 };
+}
+
 /**
  * Aspect ratio (`width / height`) of the projected window, used to size the
  * container so the map fills it (ECharts contain-fits the map, so a mismatched
@@ -106,8 +111,8 @@ function projectedAspect(
 ): number {
   const project = projection ? projection.project : (p: number[]) => p;
   const midLat = Math.min(north, Math.max(south, 0));
-  const w = Math.abs(project([east, midLat])[0] - project([west, midLat])[0]);
-  const h = Math.abs(project([0, north])[1] - project([0, south])[1]);
+  const w = Math.abs((project([east, midLat])[0] ?? 0) - (project([west, midLat])[0] ?? 0));
+  const h = Math.abs((project([0, north])[1] ?? 0) - (project([0, south])[1] ?? 0));
   return w > 0 && h > 0 ? w / h : 16 / 9;
 }
 
@@ -143,10 +148,10 @@ function getMapName(geoJson: MapGeoJson, mapName?: string) {
 function buildGeo(opts: {
   mapName: string;
   areaColor: string;
-  center?: [number, number];
+  center?: [number, number] | undefined;
   zoom: number;
   roam: boolean;
-  projection?: MapProjection;
+  projection?: MapProjection | undefined;
 }) {
   return {
     map: opts.mapName,
@@ -162,7 +167,8 @@ function buildGeo(opts: {
           },
         }
       : {}),
-    center: opts.center,
+    // Explicit `undefined` clears a previous center when ECharts merges options.
+    center: opts.center as [number, number],
     zoom: opts.zoom,
     // Crop empty poles / Antarctica so land fills the container.
     boundingCoords: DEFAULT_BOUNDING_COORDS,
@@ -223,7 +229,7 @@ export interface BubbleMapProps<T> {
   /** Bubble border width — constant or `(row) => px`. Default: `0`. */
   bubbleBorderWidth?: MapStyle<T, number>;
   /** Map center as `[longitude, latitude]`. Defaults to auto-fit. */
-  center?: [number, number];
+  center?: [number, number] | undefined;
   /** Zoom level — multiplies the auto-fit scale. Default: `1.25`. */
   zoom?: number;
   /** Enable drag-to-pan and scroll-to-zoom. Default: `false`. */
@@ -236,7 +242,7 @@ export interface BubbleMapProps<T> {
    * Use a stable reference (module-level or memoised): a new object each render
    * rebuilds the view and resets a roamed/zoomed map.
    */
-  projection?: MapProjection | null;
+  projection?: MapProjection | null | undefined;
 
   /** Show the tooltip. Default: `true`. */
   showTooltip?: boolean;
@@ -267,8 +273,8 @@ export interface BubbleMapProps<T> {
    * Fixed chart height in pixels. Overrides `aspectRatio` when set. Leave unset
    * to size by aspect ratio (the default) so the map fills the container.
    */
-  height?: number;
-  className?: string;
+  height?: number | undefined;
+  className?: string | undefined;
   isDarkMode?: boolean;
 }
 
@@ -405,7 +411,7 @@ function BubbleMapRoot<T>(
     const points: BubblePoint<T>[] = data.map((row) => {
       const v = resolve(row, value);
       return {
-        name: name ? resolve(row, name) : undefined,
+        ...(name && { name: resolve(row, name) }),
         value: [resolve(row, lng), resolve(row, lat), v],
         symbolSize: radiusFor(v),
         itemStyle: {
@@ -609,7 +615,7 @@ export interface ChoroplethMapProps<T> {
   onRegionClick?: (row: T) => void;
 
   /** Map center as `[longitude, latitude]`. Defaults to auto-fit. */
-  center?: [number, number];
+  center?: [number, number] | undefined;
   /** Zoom level — multiplies the auto-fit scale. Default: `1.25`. */
   zoom?: number;
   /** Enable drag-to-pan and scroll-to-zoom. Default: `false`. */
@@ -622,7 +628,7 @@ export interface ChoroplethMapProps<T> {
    * Use a stable reference (module-level or memoised): a new object each render
    * rebuilds the view and resets a roamed/zoomed map.
    */
-  projection?: MapProjection | null;
+  projection?: MapProjection | null | undefined;
 
   /**
    * Container aspect ratio as `width / height` (e.g. `1.7` or `"16 / 9"`). The
@@ -635,8 +641,8 @@ export interface ChoroplethMapProps<T> {
    * Fixed chart height in pixels. Overrides `aspectRatio` when set. Leave unset
    * to size by aspect ratio (the default) so the map fills the container.
    */
-  height?: number;
-  className?: string;
+  height?: number | undefined;
+  className?: string | undefined;
   isDarkMode?: boolean;
 }
 
@@ -724,13 +730,15 @@ function ChoroplethMapRoot<T>(
             },
           }
         : {}),
-      center: centerX !== undefined && centerY !== undefined ? [centerX, centerY] : undefined,
+      // Explicit `undefined` clears a previous center when ECharts merges options.
+      center: (centerX !== undefined && centerY !== undefined ? [centerX, centerY] : undefined) as [
+        number,
+        number,
+      ],
       zoom,
       // Crop empty poles / Antarctica so land fills the container.
       boundingCoords: DEFAULT_BOUNDING_COORDS,
-      ...(resolveProjection(projection)
-        ? { projection: resolveProjection(projection) }
-        : { aspectScale: 1 }),
+      ...withProjection(resolveProjection(projection)),
     }),
     [centerX, centerY, zoom, roam, isDarkMode, projection],
   );

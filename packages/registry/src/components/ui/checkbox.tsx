@@ -1,3 +1,5 @@
+'use client';
+
 // Adapted from cloudflare/kumo (MIT), commit a5800aa3c484ebc58788dce6a0d5eabfd6c00dcf.
 import { forwardRef, createContext, useContext, type ReactNode } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -109,27 +111,27 @@ const CheckboxGroupContext = createContext<{ controlFirst: boolean }>({
  */
 export type CheckboxProps = {
   /** Visual variant: "default" or "error" for validation failures (visual only, no error text) */
-  variant?: CheckboxVariant;
+  variant?: CheckboxVariant | undefined;
   /** Label content for the checkbox (enables built-in Field wrapper) - can be a string or any React node */
-  label?: ReactNode;
+  label?: ReactNode | undefined;
   /** Tooltip content to display next to the label via an info icon */
-  labelTooltip?: ReactNode;
+  labelTooltip?: ReactNode | undefined;
   /** When true (default), checkbox appears before label. When false, label appears before checkbox. */
   controlFirst?: boolean;
   /** Whether the checkbox is checked (controlled) */
-  checked?: boolean;
+  checked?: boolean | undefined;
   /** Whether the checkbox is in indeterminate state */
-  indeterminate?: boolean;
+  indeterminate?: boolean | undefined;
   /** Whether the checkbox is disabled */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Callback when the checked state changes */
   onCheckedChange?: BaseCheckbox.Root.Props['onCheckedChange'];
   /** Name for form submission */
-  name?: string;
+  name?: string | undefined;
   /** Whether the field is required */
-  required?: boolean;
+  required?: boolean | undefined;
   /** Additional class name */
-  className?: string;
+  className?: string | undefined;
   /** Accessible label when no visible label is provided */
   'aria-label'?: string;
   /** ID of element that labels this checkbox */
@@ -213,11 +215,11 @@ export type CheckboxItemProps = {
   /** Additional CSS classes for the label wrapper */
   className?: string;
   checked?: boolean;
-  indeterminate?: boolean;
+  indeterminate?: boolean | undefined;
   disabled?: boolean;
   /** Callback when the checked state changes */
   onCheckedChange?: BaseCheckbox.Root.Props['onCheckedChange'];
-  name?: string;
+  name?: string | undefined;
 };
 
 // Single checkbox with built-in Field

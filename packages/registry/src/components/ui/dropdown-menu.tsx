@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Adapted from cloudflare/kumo (MIT), commit a5800aa3c484ebc58788dce6a0d5eabfd6c00dcf.
  */
@@ -92,7 +94,7 @@ const DropdownMenuContent = React.forwardRef<
      * a Shadow DOM or custom container. Overrides `KumoPortalProvider` context.
      * @default document.body (or KumoPortalProvider container if set)
      */
-    container?: PortalContainer;
+    container?: PortalContainer | undefined;
   }
 >(({ className, sideOffset = 8, children, container: containerProp, ...props }, ref) => {
   const contextContainer = usePortalContainer();
@@ -352,9 +354,7 @@ const DropdownMenuSeparator = React.forwardRef<
 DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName;
 
 const DropdownMenuShortcut = ({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) => {
-  return (
-    <span className={cn('ml-auto text-xs opacity-60', className)} {...props} />
-  );
+  return <span className={cn('ml-auto text-xs opacity-60', className)} {...props} />;
 };
 DropdownMenuShortcut.displayName = 'DropdownMenuShortcut';
 

@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Adapted from cloudflare/kumo (MIT), commit a5800aa3c484ebc58788dce6a0d5eabfd6c00dcf.
  */
@@ -202,26 +204,26 @@ export type TextElement =
   | 'time';
 
 type BaseTextProps = Omit<ComponentPropsWithoutRef<'span'>, 'className' | 'style'> & {
-  DANGEROUS_className?: string;
+  DANGEROUS_className?: string | undefined;
   DANGEROUS_style?: CSSProperties;
 };
 
 type TextPropsInternal<Variant extends TextVariant = 'body'> = BaseTextProps &
   (Variant extends Copy
     ? {
-        variant?: Variant;
-        bold?: boolean;
-        size?: TextSize;
-        truncate?: boolean;
+        variant?: Variant | undefined;
+        bold?: boolean | undefined;
+        size?: TextSize | undefined;
+        truncate?: boolean | undefined;
         /** Optional element override. Defaults to `<p>`. */
         as?: TextElement;
       }
     : Variant extends Monospace
       ? {
-          variant?: Variant;
+          variant?: Variant | undefined;
           bold?: never;
-          size?: 'lg';
-          truncate?: boolean;
+          size?: 'lg' | undefined;
+          truncate?: boolean | undefined;
           /** Optional element override. Defaults to `<span>`. */
           as?: TextElement;
         }
@@ -229,8 +231,8 @@ type TextPropsInternal<Variant extends TextVariant = 'body'> = BaseTextProps &
         ? {
             variant: Variant;
             bold?: never;
-            size?: 'lg';
-            truncate?: boolean;
+            size?: 'lg' | undefined;
+            truncate?: boolean | undefined;
             /**
              * Optional element override. Defaults to `<span>`. Pass the
              * appropriate heading element (`"h1"`–`"h6"`) when this text
@@ -243,7 +245,7 @@ type TextPropsInternal<Variant extends TextVariant = 'body'> = BaseTextProps &
               variant: Variant;
               bold?: never;
               size?: never;
-              truncate?: boolean;
+              truncate?: boolean | undefined;
               /**
                * Required for deprecated heading variants. Pick the element
                * that reflects this text's place in the document outline, or

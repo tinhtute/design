@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Adapted from cloudflare/kumo (MIT), commit a5800aa3c484ebc58788dce6a0d5eabfd6c00dcf.
  */
@@ -99,16 +101,18 @@ export interface FieldProps extends KumoFieldVariantsProps {
    * When explicitly `false`, shows gray "(optional)" text after the label.
    * When `true` or `undefined`, no indicator is shown.
    */
-  required?: boolean;
+  required?: boolean | undefined;
   /** Tooltip content displayed next to the label via an info icon. */
-  labelTooltip?: ReactNode;
+  labelTooltip?: ReactNode | undefined;
   /** Validation error with a message and a browser `ValidityState` match key. */
-  error?: {
-    message: ReactNode;
-    match: FieldErrorMatch;
-  };
+  error?:
+    | {
+        message: ReactNode;
+        match: FieldErrorMatch;
+      }
+    | undefined;
   /** Helper text displayed below the control (hidden when `error` is present). */
-  description?: ReactNode;
+  description?: ReactNode | undefined;
   /** When `true`, places the control before the label (for checkbox/switch layouts). */
   controlFirst?: boolean;
   /**

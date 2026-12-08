@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Adapted from cloudflare/kumo (MIT), commit a5800aa3c484ebc58788dce6a0d5eabfd6c00dcf.
  */
@@ -33,7 +35,7 @@ function useTextareaAutoResize({
 }: {
   enabled: boolean;
   minRows: number;
-  maxRows?: number;
+  maxRows?: number | undefined;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const enabledRef = useRef(enabled);

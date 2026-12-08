@@ -263,7 +263,12 @@ function getHighlighter(): Promise<HighlighterCore> {
       import('shiki/engine/javascript'),
     ]);
     const langs = (
-      await Promise.all(CLIENT_LANGS.map((id) => LANG_LOADERS[id]().then((m) => m.default)))
+      await Promise.all(
+        CLIENT_LANGS.flatMap((id) => {
+          const load = LANG_LOADERS[id];
+          return load ? [load().then((m) => m.default)] : [];
+        }),
+      )
     ).flat();
     return createHighlighterCore({
       themes: loadKumoSyntaxThemes(),

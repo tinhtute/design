@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Adapted from cloudflare/kumo (MIT), commit a5800aa3c484ebc58788dce6a0d5eabfd6c00dcf.
  */
@@ -447,7 +449,9 @@ const BannerRoot = forwardRef<HTMLDivElement, BannerProps>(function BannerRoot(
     <BannerActionContext.Provider value={{ variant, size: sizeParts.action }}>
       <div ref={ref} className={cn(bannerVariants({ variant, size }), className)} {...props}>
         {icon && (
-          <span className={cn('flex h-lh shrink-0 items-center', variantConfig.iconClasses)}>{renderIconNode(icon)}</span>
+          <span className={cn('flex h-lh shrink-0 items-center', variantConfig.iconClasses)}>
+            {renderIconNode(icon)}
+          </span>
         )}
         {content}
       </div>

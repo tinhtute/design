@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Adapted from cloudflare/kumo (MIT), commit a5800aa3c484ebc58788dce6a0d5eabfd6c00dcf.
  */
@@ -52,7 +54,7 @@ export interface CommandPaletteRootProps<TGroup, TItem = TGroup> {
    * Receives the mouse event for position tracking (e.g., for ripple effects).
    * If not provided, backdrop click calls onOpenChange(false).
    */
-  onBackdropClick?: (e: React.MouseEvent) => void;
+  onBackdropClick?: ((e: React.MouseEvent) => void) | undefined;
   /** Child components (Input, List, Footer, etc.) */
   children: ReactNode;
   /**
@@ -61,19 +63,18 @@ export interface CommandPaletteRootProps<TGroup, TItem = TGroup> {
    */
   items: TGroup[];
   /** Controlled input value for the search */
-  value?: string;
+  value?: string | undefined;
   /** Callback when input value changes */
-  onValueChange?: (value: string) => void;
+  onValueChange?: ((value: string) => void) | undefined;
   /** Callback when an item is highlighted (arrow keys or hover) */
-  onItemHighlighted?: (
-    item: TGroup | undefined,
-    details: { reason: string; event: Event; index: number },
-  ) => void;
+  onItemHighlighted?:
+    | ((item: TGroup | undefined, details: { reason: string; event: Event; index: number }) => void)
+    | undefined;
   /**
    * Convert item to display string. Required when items are objects.
    * Used for accessibility and typeahead search.
    */
-  itemToStringValue?: (item: TGroup) => string;
+  itemToStringValue?: ((item: TGroup) => string) | undefined;
   /**
    * Custom filter function. Return true to include item in results.
    * Defaults to showing all items (consumer handles filtering).
@@ -96,7 +97,7 @@ export interface CommandPaletteRootProps<TGroup, TItem = TGroup> {
    * a Shadow DOM or custom container. Overrides `KumoPortalProvider` context.
    * @default document.body (or KumoPortalProvider container if set)
    */
-  container?: PortalContainer;
+  container?: PortalContainer | undefined;
 }
 
 /**
@@ -277,7 +278,7 @@ interface DialogProps {
    * Receives the mouse event for position tracking (e.g., for ripple effects).
    * If not provided, backdrop click calls onOpenChange(false).
    */
-  onBackdropClick?: (e: React.MouseEvent) => void;
+  onBackdropClick?: ((e: React.MouseEvent) => void) | undefined;
   /** Child content - typically one or more Panel components */
   children: React.ReactNode;
   /**
@@ -285,7 +286,7 @@ interface DialogProps {
    * a Shadow DOM or custom container. Overrides `KumoPortalProvider` context.
    * @default document.body (or KumoPortalProvider container if set)
    */
-  container?: PortalContainer;
+  container?: PortalContainer | undefined;
 }
 
 /**
@@ -471,7 +472,7 @@ function Group({
   className,
   ...props
 }: CommandPaletteGroupProps & {
-  className?: string;
+  className?: string | undefined;
   items?: unknown[];
 }) {
   return (
@@ -512,7 +513,7 @@ function Item<T>({
   className,
   onClick,
 }: CommandPaletteItemProps<T> & {
-  className?: string;
+  className?: string | undefined;
 }) {
   return (
     <Autocomplete.Item
@@ -582,8 +583,8 @@ function HighlightedText({
   className,
 }: {
   text: string;
-  highlights?: HighlightRange[];
-  className?: string;
+  highlights?: HighlightRange[] | undefined;
+  className?: string | undefined;
 }) {
   if (!highlights || highlights.length === 0) {
     return <span className={className}>{text}</span>;
@@ -724,7 +725,13 @@ function ResultItem<T>({
 /**
  * Container component - Internal styled wrapper.
  */
-function Container({ children, className }: { children: React.ReactNode; className?: string }) {
+function Container({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string | undefined;
+}) {
   return (
     <div
       className={cn(
@@ -755,32 +762,31 @@ interface PanelProps<TGroup, TItem = TGroup> {
   /** Items for the autocomplete */
   items: TGroup[];
   /** Controlled input value */
-  value?: string;
+  value?: string | undefined;
   /** Callback when input value changes */
-  onValueChange?: (value: string) => void;
+  onValueChange?: ((value: string) => void) | undefined;
   /** Callback when an item is highlighted */
-  onItemHighlighted?: (
-    item: TGroup | undefined,
-    details: { reason: string; event: Event; index: number },
-  ) => void;
+  onItemHighlighted?:
+    | ((item: TGroup | undefined, details: { reason: string; event: Event; index: number }) => void)
+    | undefined;
   /** Convert item to string for accessibility */
-  itemToStringValue?: (item: TGroup) => string;
+  itemToStringValue?: ((item: TGroup) => string) | undefined;
   /** Custom filter function */
-  filter?: (item: TGroup, query: string) => boolean;
+  filter?: ((item: TGroup, query: string) => boolean) | undefined;
   /** Whether the panel is active/open (for autocomplete state) */
-  open?: boolean;
+  open?: boolean | undefined;
   /** Optional className for the container */
-  className?: string;
+  className?: string | undefined;
   /**
    * Callback when an item is selected via Cmd/Ctrl+Enter.
    * Requires getSelectableItems to be provided.
    */
-  onSelect?: (item: TItem, options: { newTab: boolean }) => void;
+  onSelect?: ((item: TItem, options: { newTab: boolean }) => void) | undefined;
   /**
    * Function to get flat list of selectable items from groups.
    * Required when items are grouped and onSelect is used.
    */
-  getSelectableItems?: (items: TGroup[]) => TItem[];
+  getSelectableItems?: ((items: TGroup[]) => TItem[]) | undefined;
 }
 
 /**

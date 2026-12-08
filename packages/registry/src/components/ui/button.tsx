@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Adapted from cloudflare/kumo (MIT), commit a5800aa3c484ebc58788dce6a0d5eabfd6c00dcf.
  */
@@ -258,44 +260,44 @@ type ButtonBaseProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   /** Content rendered inside the button. */
   children?: React.ReactNode;
   /** Additional CSS classes merged via `cn()`. */
-  className?: string;
+  className?: string | undefined;
   /** Icon from `@hugeicons/core-free-icons` or a React element. Rendered before children. */
   icon?: Icon | React.ReactNode;
   /** Shows a loading spinner and disables interaction. */
-  loading?: boolean;
+  loading?: boolean | undefined;
   /** When set, wraps the button in a Tooltip with this content. */
-  title?: React.ReactNode;
+  title?: React.ReactNode | undefined;
 };
 
 type ButtonWithTextProps = ButtonBaseProps & {
-  shape?: 'base';
-  size?: KumoButtonSize;
-  variant?: KumoButtonVariant;
+  shape?: 'base' | undefined;
+  size?: KumoButtonSize | undefined;
+  variant?: KumoButtonVariant | undefined;
 };
 
 type IconOnlyButtonAccessibleNameProps =
   | {
       /** Required for icon-only buttons to provide an accessible label for screen readers. */
       'aria-label': string;
-      'aria-labelledby'?: string;
+      'aria-labelledby'?: string | undefined;
     }
   | {
-      'aria-label'?: string;
+      'aria-label'?: string | undefined;
       /** References an element that provides the accessible label for screen readers. */
       'aria-labelledby': string;
     }
   | {
       /** Used as tooltip content and as a fallback accessible label when no children are provided. */
       title: string | number;
-      'aria-label'?: string;
-      'aria-labelledby'?: string;
+      'aria-label'?: string | undefined;
+      'aria-labelledby'?: string | undefined;
     };
 
 type IconOnlyButtonProps = ButtonBaseProps &
   IconOnlyButtonAccessibleNameProps & {
     shape: 'square' | 'circle';
-    size?: KumoButtonSize;
-    variant?: KumoButtonVariant;
+    size?: KumoButtonSize | undefined;
+    variant?: KumoButtonVariant | undefined;
   };
 
 export type ButtonProps = ButtonWithTextProps | IconOnlyButtonProps;

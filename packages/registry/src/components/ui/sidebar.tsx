@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Adapted from cloudflare/kumo (MIT), commit a5800aa3c484ebc58788dce6a0d5eabfd6c00dcf.
  */
@@ -93,8 +95,9 @@ export const KUMO_SIDEBAR_STYLING = {
 
 export type SidebarSide = 'left' | 'right';
 export type SidebarVariant = 'sidebar' | 'floating' | 'inset';
-export type SidebarCollapsible = 'icon' | 'offcanvas' | 'none';
-export type SidebarCollapsibleType = SidebarCollapsible;
+export type SidebarCollapsibleMode = 'icon' | 'offcanvas' | 'none';
+export type SidebarCollapsible = SidebarCollapsibleMode;
+export type SidebarCollapsibleType = SidebarCollapsibleMode;
 
 // ============================================================================
 // Constants
@@ -1821,7 +1824,7 @@ SidebarTrigger.displayName = 'Sidebar.Trigger';
  * ```
  */
 const SidebarClose = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<'button'>>(
-  ({ className, onClick, ...props }, ref) => {
+  ({ className, onClick, 'aria-label': ariaLabel = 'Close navigation', ...props }, ref) => {
     const { setOpenMobile } = useSidebar();
 
     return (
@@ -1833,7 +1836,7 @@ const SidebarClose = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<'but
         data-sidebar="close"
         data-kumo-component="Sidebar"
         data-kumo-part="close"
-        aria-label="Close navigation"
+        aria-label={ariaLabel}
         className={cn('shrink-0', className)}
         onClick={(e) => {
           onClick?.(e);

@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Adapted from cloudflare/kumo (MIT), commit a5800aa3c484ebc58788dce6a0d5eabfd6c00dcf.
  */
@@ -114,7 +116,7 @@ export const KUMO_TOAST_STYLING = {
 export type KumoToastVariant = keyof typeof KUMO_TOAST_VARIANTS.variant;
 
 export interface KumoToastVariantsProps {
-  variant?: KumoToastVariant;
+  variant?: KumoToastVariant | undefined;
 }
 
 export function toastVariants({
@@ -170,7 +172,7 @@ export interface ToastyProps extends KumoToastVariantsProps {
    * a Shadow DOM or custom container. Overrides `KumoPortalProvider` context.
    * @default document.body (or KumoPortalProvider container if set)
    */
-  container?: PortalContainer;
+  container?: PortalContainer | undefined;
   /**
    * Optional toast manager created by `createKumoToastManager()`. When
    * provided, allows code outside the React tree (timers, module-load
@@ -186,7 +188,7 @@ export interface ToastyProps extends KumoToastVariantsProps {
 }
 
 type KumoToastOptionsBase = {
-  variant?: KumoToastVariant;
+  variant?: KumoToastVariant | undefined;
   content?: React.ReactNode;
   actions?: Array<ButtonProps>;
   bump?: boolean;
@@ -398,12 +400,12 @@ const TOAST_BACKGROUND_CLASSES: Record<string, string> = {
   info: 'bg-kumo-info-tint/50',
 };
 
-function ToastBackground({ variant }: { variant?: KumoToastVariant }) {
+function ToastBackground({ variant }: { variant?: KumoToastVariant | undefined }) {
   const background = variant && TOAST_BACKGROUND_CLASSES[variant];
   return <div className={cn('absolute inset-0 rounded-xl bg-kumo-base/90', background)} />;
 }
 
-function ToastIcon({ variant }: { variant?: KumoToastVariant }) {
+function ToastIcon({ variant }: { variant?: KumoToastVariant | undefined }) {
   if (!variant || variant === 'default') return null;
   const variantConfig = resolveVariant(
     KUMO_TOAST_VARIANTS.variant,

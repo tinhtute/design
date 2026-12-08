@@ -1,3 +1,5 @@
+'use client';
+
 // Adapted from cloudflare/kumo (MIT), commit a5800aa3c484ebc58788dce6a0d5eabfd6c00dcf.
 import React, { forwardRef } from 'react';
 import { cn } from '@/lib/utils';
@@ -260,7 +262,7 @@ const TableCheckCell = forwardRef<
   HTMLTableCellElement,
   React.TdHTMLAttributes<HTMLTableCellElement> & {
     checked?: boolean;
-    indeterminate?: boolean;
+    indeterminate?: boolean | undefined;
     /**
      * Called when the checkbox's checked state changes. The optional second
      * argument exposes event details from the underlying Checkbox, matching
@@ -294,7 +296,7 @@ const TableCheckHead = forwardRef<
   HTMLTableCellElement,
   React.ThHTMLAttributes<HTMLTableCellElement> & {
     checked?: boolean;
-    indeterminate?: boolean;
+    indeterminate?: boolean | undefined;
     /**
      * Called when the checkbox's checked state changes. The optional second
      * argument exposes event details from the underlying Checkbox, matching
