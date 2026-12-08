@@ -166,6 +166,28 @@ function useIsMobile(breakpoint: number = MOBILE_BREAKPOINT) {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
+/** Matches a media query on the client; `false` on the server and for a `null` query. */
+function useMediaQuery(query: string | null) {
+  const subscribe = useCallback(
+    (callback: () => void) => {
+      if (!query) return () => {};
+      const mql = window.matchMedia(query);
+      mql.addEventListener('change', callback);
+      return () => mql.removeEventListener('change', callback);
+    },
+    [query],
+  );
+
+  const getSnapshot = useCallback(
+    () => (query ? window.matchMedia(query).matches : false),
+    [query],
+  );
+
+  const getServerSnapshot = useCallback(() => false, []);
+
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
 // ============================================================================
 // Context
 // ============================================================================
@@ -305,6 +327,14 @@ export interface SidebarProviderProps {
    * @default 768
    */
   mobileBreakpoint?: number;
+  /**
+   * Viewport width (in px) below which the desktop sidebar starts as the
+   * collapsed rail regardless of `open`. From `mobileBreakpoint` up to this
+   * width, the trigger toggles a temporary expansion that is not persisted and
+   * never calls `onOpenChange`; at or above it, `open` applies again and the
+   * temporary expansion resets. Off by default.
+   */
+  collapseBelow?: number;
   /** Content — typically `<Sidebar>` + main content. */
   children: ReactNode;
   /** Additional CSS classes for the wrapper div. */
@@ -345,11 +375,21 @@ function SidebarProvider({
   peekable = false,
   animationDuration = SIDEBAR_ANIMATION_DURATION_MS,
   mobileBreakpoint,
+  collapseBelow,
   children,
   className,
   style,
 }: SidebarProviderProps) {
   const isMobile = useIsMobile(mobileBreakpoint);
+  const compactQuery =
+    collapseBelow !== undefined &&
+    collapsible !== 'none' &&
+    collapseBelow > (mobileBreakpoint ?? MOBILE_BREAKPOINT)
+      ? `(min-width: ${mobileBreakpoint ?? MOBILE_BREAKPOINT}px) and (max-width: ${collapseBelow - 1}px)`
+      : null;
+  const isCompact = useMediaQuery(compactQuery);
+  const [compactOpen, setCompactOpen] = useState(false);
+  const scopeId = useId();
   const [_openMobile, _setOpenMobile] = useState(false);
   const [width, setWidthState] = useState(defaultWidth);
   const [isResizing, setIsResizing] = useState(false);
@@ -379,15 +419,26 @@ function SidebarProvider({
     [minWidth, maxWidth, onWidthChange],
   );
 
+  // Leaving the compact range drops the temporary expansion.
+  useEffect(() => {
+    if (!isCompact) setCompactOpen(false);
+  }, [isCompact]);
+
   const [_open, _setOpen] = useState(defaultOpen);
-  const open = openProp ?? _open;
+  const persistentOpen = openProp ?? _open;
+  const open = isCompact ? compactOpen : persistentOpen;
   const setOpen = useCallback(
     (value: boolean | ((prev: boolean) => boolean)) => {
-      const next = typeof value === 'function' ? value(open) : value;
+      // In the compact range the expansion is temporary: never persisted, never reported.
+      if (isCompact) {
+        setCompactOpen((prev) => (typeof value === 'function' ? value(prev) : value));
+        return;
+      }
+      const next = typeof value === 'function' ? value(persistentOpen) : value;
       setOpenProp?.(next);
       _setOpen(next);
     },
-    [setOpenProp, open],
+    [isCompact, setOpenProp, persistentOpen],
   );
 
   const toggleSidebar = useCallback(() => {
@@ -499,7 +550,7 @@ function SidebarProvider({
       registerItem,
       scrollToItem,
     }),
-    [state, open, openMobile, isMobile, width, isResizing, isPeeking],
+    [state, open, openMobile, isMobile, isCompact, width, isResizing, isPeeking],
   );
 
   return (
@@ -508,6 +559,8 @@ function SidebarProvider({
         data-sidebar-wrapper=""
         data-state={state}
         data-side={side}
+        data-sidebar-scope={compactQuery ? scopeId : undefined}
+        data-compact-open={isCompact && compactOpen ? '' : undefined}
         style={
           {
             '--sidebar-width': sidebarWidthValue,
@@ -525,6 +578,12 @@ function SidebarProvider({
           className,
         )}
       >
+        {compactQuery && (
+          // Collapse by media query so the first paint is already the rail;
+          // `useMediaQuery` reports false until hydration. Peeking still widens
+          // the content container over the collapsed rail.
+          <style>{`@media ${compactQuery}{[data-sidebar-scope="${scopeId}"]:not([data-compact-open]) aside[data-sidebar="sidebar"],[data-sidebar-scope="${scopeId}"]:not([data-compact-open]):not([data-state="peeking"]) [data-sidebar="content-container"]{width:${collapsible === 'icon' ? 'var(--sidebar-width-icon)' : '0px'}!important}}`}</style>
+        )}
         {children}
       </div>
     </SidebarContext.Provider>
@@ -826,52 +885,62 @@ const SidebarRoot = forwardRef<HTMLElement, SidebarRootProps>(
                 React.isValidElement(child) &&
                 (child.type as { displayName?: string })?.displayName === 'Sidebar.Footer',
             );
+            const isRail = (child: ReactNode) =>
+              React.isValidElement(child) &&
+              (child.type as { displayName?: string })?.displayName === 'Sidebar.Rail';
+            // The rail straddles the edge, so it renders on the aside, outside
+            // the content container's overflow clip.
+            const railChildren = childArray.filter(isRail);
             const nonFooterChildren = childArray.filter(
               (child) =>
-                !React.isValidElement(child) ||
-                (child.type as { displayName?: string })?.displayName !== 'Sidebar.Footer',
+                !isRail(child) &&
+                (!React.isValidElement(child) ||
+                  (child.type as { displayName?: string })?.displayName !== 'Sidebar.Footer'),
             );
 
             return (
-              <div
-                data-sidebar="content-container"
-                data-impeccable-ignore="layout-transition"
-                style={{ width: contentWidth }}
-                className={cn(
-                  // Hidden below the mobile breakpoint (mirrors the rail): this
-                  // fixed-width overlay must not paint on mobile before hydration.
-                  'hidden h-full flex-col md:flex',
-                  'min-w-0 overflow-hidden whitespace-nowrap',
-                  'bg-(--sidebar-bg) text-kumo-default',
-                  borderClasses,
-                  'transition-[width] duration-(--sidebar-animation-duration) ease-(--sidebar-easing)',
-                  'motion-reduce:transition-none',
-                  isResizing && 'transition-none!',
-                  !open &&
-                    cn(
-                      contained ? 'absolute' : 'fixed',
-                      'inset-y-0 z-40',
-                      side === 'left' && 'left-0',
-                      side === 'right' && 'right-0',
-                    ),
-                  open && 'relative',
-                  contentClassName,
-                )}
-              >
-                {/* Peek zone — header + content (not footer) */}
+              <>
                 <div
-                  data-sidebar="peek-zone"
-                  className="flex min-h-0 flex-1 flex-col"
-                  onMouseEnter={handlePeekMouseEnter}
-                  onMouseLeave={handlePeekMouseLeave}
-                  onFocus={startPeek}
-                  onBlur={handlePeekBlur}
+                  data-sidebar="content-container"
+                  data-impeccable-ignore="layout-transition"
+                  style={{ width: contentWidth }}
+                  className={cn(
+                    // Hidden below the mobile breakpoint (mirrors the rail): this
+                    // fixed-width overlay must not paint on mobile before hydration.
+                    'hidden h-full flex-col md:flex',
+                    'min-w-0 overflow-hidden whitespace-nowrap',
+                    'bg-(--sidebar-bg) text-kumo-default',
+                    borderClasses,
+                    'transition-[width] duration-(--sidebar-animation-duration) ease-(--sidebar-easing)',
+                    'motion-reduce:transition-none',
+                    isResizing && 'transition-none!',
+                    !open &&
+                      cn(
+                        contained ? 'absolute' : 'fixed',
+                        'inset-y-0 z-40',
+                        side === 'left' && 'left-0',
+                        side === 'right' && 'right-0',
+                      ),
+                    open && 'relative',
+                    contentClassName,
+                  )}
                 >
-                  {nonFooterChildren}
+                  {/* Peek zone — header + content (not footer) */}
+                  <div
+                    data-sidebar="peek-zone"
+                    className="flex min-h-0 flex-1 flex-col"
+                    onMouseEnter={handlePeekMouseEnter}
+                    onMouseLeave={handlePeekMouseLeave}
+                    onFocus={startPeek}
+                    onBlur={handlePeekBlur}
+                  >
+                    {nonFooterChildren}
+                  </div>
+                  {/* Footer — outside peek zone */}
+                  {footerChildren}
                 </div>
-                {/* Footer — outside peek zone */}
-                {footerChildren}
-              </div>
+                {railChildren}
+              </>
             );
           })()}
         </TooltipProvider>
@@ -1411,6 +1480,8 @@ const SidebarMenuButton = forwardRef<HTMLButtonElement, SidebarMenuButtonProps>(
       // Sizing
       size === 'base' && 'min-h-8.5 px-3 py-0 text-sm font-medium',
       size === 'sm' && 'min-h-7 px-2 py-0 text-sm',
+      // 40px touch targets inside the mobile sheet.
+      'group-data-[mobile=true]/sidebar:min-h-10',
       'text-kumo-default',
       'transition-[box-shadow,outline] duration-(--sidebar-animation-duration)',
       !active && 'hover:bg-(--sidebar-active-bg)',
@@ -1626,6 +1697,7 @@ const SidebarMenuSubButton = forwardRef<HTMLButtonElement, SidebarMenuSubButtonP
 
     const buttonClasses = cn(
       'group/menu-button relative flex min-h-8.5 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-3 py-0 text-sm font-medium outline-none',
+      'group-data-[mobile=true]/sidebar:min-h-10',
       'before:absolute before:inset-x-0 before:-inset-y-px',
       'text-kumo-default',
       !active && 'hover:bg-(--sidebar-active-bg)',
@@ -1772,7 +1844,15 @@ SidebarPanelIcon.displayName = 'Sidebar.PanelIcon';
  */
 const SidebarTrigger = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<'button'>>(
   ({ className, children, onClick, ...props }, ref) => {
-    const { open, toggleSidebar } = useSidebar();
+    const { open, isMobile, openMobile, toggleSidebar } = useSidebar();
+    // Below the mobile breakpoint the trigger opens and closes the sheet.
+    const label = isMobile
+      ? openMobile
+        ? 'Close sidebar'
+        : 'Open sidebar'
+      : open
+        ? 'Collapse sidebar'
+        : 'Expand sidebar';
 
     return (
       <button
@@ -1781,8 +1861,8 @@ const SidebarTrigger = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<'b
         data-sidebar="trigger"
         data-kumo-component="Sidebar"
         data-kumo-part="trigger"
-        aria-expanded={open}
-        aria-label={open ? 'Collapse sidebar' : 'Expand sidebar'}
+        aria-expanded={isMobile ? openMobile : open}
+        aria-label={label}
         className={cn(
           'flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-lg',
           'text-kumo-subtle hover:bg-(--sidebar-active-bg) hover:text-kumo-default',
@@ -1837,7 +1917,8 @@ const SidebarClose = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<'but
         data-kumo-component="Sidebar"
         data-kumo-part="close"
         aria-label={ariaLabel}
-        className={cn('shrink-0', className)}
+        // 40px touch target inside the mobile sheet; desktop keeps the small square.
+        className={cn('shrink-0 group-data-[mobile=true]/sidebar:size-10', className)}
         onClick={(e) => {
           onClick?.(e);
           setOpenMobile(false);
@@ -1874,11 +1955,12 @@ const SidebarRail = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<'butt
         aria-label="Toggle sidebar"
         tabIndex={-1}
         className={cn(
-          'absolute inset-y-0 z-1 hidden w-4 -translate-x-1/2 cursor-pointer',
-          'after:absolute after:inset-y-0 after:left-1/2 after:w-0.5',
+          // 16px strip centred on the sidebar edge: half over the sidebar, half over the content.
+          'absolute inset-y-0 z-1 hidden w-4 cursor-pointer',
+          'after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2',
           'hover:after:bg-kumo-brand/20',
-          'group-data-[side=left]/sidebar-wrapper:right-0',
-          'group-data-[side=right]/sidebar-wrapper:left-0',
+          'group-data-[side=left]/sidebar-wrapper:right-0 group-data-[side=left]/sidebar-wrapper:translate-x-1/2',
+          'group-data-[side=right]/sidebar-wrapper:left-0 group-data-[side=right]/sidebar-wrapper:-translate-x-1/2',
           'sm:flex',
           className,
         )}
