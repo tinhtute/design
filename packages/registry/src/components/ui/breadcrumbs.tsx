@@ -242,6 +242,9 @@ function getMobileBreadcrumbChildren(children: ReactNode[]): ReactNode[] {
   }
 
   const [parentItem, currentItem] = breadcrumbItems.slice(-2);
+  if (!parentItem || !currentItem) {
+    return children;
+  }
   const trailingItems: ReactNode[] = [
     <MobileEllipsis key="kumo-breadcrumb-mobile-ellipsis" />,
     <Separator key="kumo-breadcrumb-mobile-separator-leading" />,

@@ -136,23 +136,23 @@ export interface ChartProps {
    * Additional options passed as the second argument to `chart.setOption()`.
    * Defaults to `{ notMerge: false, lazyUpdate: true }`.
    */
-  optionUpdateBehavior?: SetOptionOpts;
+  optionUpdateBehavior?: SetOptionOpts | undefined;
   /** Additional CSS classes applied to the chart container `<div>` */
-  className?: string;
+  className?: string | undefined;
   /**
    * When `true`, initialises ECharts with its built-in dark theme.
    * Changing this value after mount destroys and re-creates the chart instance.
    */
-  isDarkMode?: boolean;
+  isDarkMode?: boolean | undefined;
   /** Height of the chart container in pixels. Defaults to `350`. */
-  height?: number;
+  height?: number | undefined;
   /**
    * Container aspect ratio as `width / height` (e.g. `1.7` or `"16 / 9"`). When
    * set, the height derives from the rendered width via CSS `aspect-ratio` and
    * the `height` prop is ignored — useful for maps so the canvas matches the
    * map's shape and fills the frame with no letterboxing.
    */
-  aspectRatio?: number | string;
+  aspectRatio?: number | string | undefined;
   /** Subset of ECharts events to listen for. Handlers are bound/unbound reactively. */
   onEvents?: Partial<ChartEvents>;
 }
@@ -161,7 +161,7 @@ const transformTooltip = (tooltipObj: SafeTooltipOption) => {
   const { dangerousHtmlFormatter, ...restOfTooltip } = tooltipObj;
   return {
     ...restOfTooltip,
-    formatter: dangerousHtmlFormatter,
+    ...(dangerousHtmlFormatter !== undefined && { formatter: dangerousHtmlFormatter }),
   };
 };
 
@@ -170,21 +170,20 @@ const prepareChartOptions = ({
   isDarkMode,
 }: {
   options: KumoChartOption;
-  isDarkMode?: boolean;
+  isDarkMode?: boolean | undefined;
 }): EChartsOption => {
+  const { tooltip, ...rest } = options;
   const withDefaults: EChartsOption = {
     backgroundColor: 'transparent',
     color: isDarkMode ? CHART_DARK_COLORS : CHART_LIGHT_COLORS,
-    ...options,
+    ...rest,
   };
 
-  if (!withDefaults.tooltip) return withDefaults;
+  if (!tooltip) return withDefaults;
 
   return {
     ...withDefaults,
-    tooltip: Array.isArray(withDefaults.tooltip)
-      ? withDefaults.tooltip.map(transformTooltip)
-      : transformTooltip(withDefaults.tooltip as SafeTooltipOption),
+    tooltip: Array.isArray(tooltip) ? tooltip.map(transformTooltip) : transformTooltip(tooltip),
   };
 };
 

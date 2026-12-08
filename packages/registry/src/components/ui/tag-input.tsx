@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Adapted from cloudflare/kumo (MIT), commit 69ff967a00448619feb72367cbbc4d0fa37ecc14 (@cloudflare/kumo@2.15.0).
  */
@@ -123,7 +125,7 @@ export const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
       const nextValues = [...values];
       for (let index = 0; index < entries.length; index += 1) {
         const entry = entries[index];
-        if (nextValues.includes(entry)) continue;
+        if (entry === undefined || nextValues.includes(entry)) continue;
         if (maxValues !== undefined && nextValues.length >= maxValues) {
           setInputValue(entries.slice(index).join(', '));
           setMessage((labels?.maxValuesReached ?? DEFAULT_LABELS.maxValuesReached)(maxValues));

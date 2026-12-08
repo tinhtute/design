@@ -52,9 +52,9 @@ export interface SankeyData {
 export interface SankeyTooltipParams {
   type: 'node' | 'link';
   name: string;
-  node?: SankeyNodeData;
-  link?: { source: string; target: string; value: number };
-  color?: string;
+  node?: SankeyNodeData | undefined;
+  link?: { source: string; target: string; value: number } | undefined;
+  color?: string | undefined;
 }
 
 export interface SankeyChartProps {
@@ -69,7 +69,7 @@ export interface SankeyChartProps {
   /** Array of links connecting nodes by index */
   links: SankeyLinkData[];
   /** Height of the chart in pixels */
-  height?: number;
+  height?: number | undefined;
   /** Show node values above labels (default: true if any node has a value) */
   showNodeValues?: boolean;
   /** Layout for node labels when showNodeValues is true.
@@ -78,7 +78,7 @@ export interface SankeyChartProps {
    */
   nodeLabelLayout?: 'stacked' | 'inline';
   /** Format function for node values (default: toLocaleString) */
-  formatValue?: (value: number) => string;
+  formatValue?: ((value: number) => string) | undefined;
   /** Custom tooltip formatter. Return HTML string or empty string to hide tooltip. */
   tooltipFormatter?: (params: SankeyTooltipParams) => string;
   nodeWidth?: number;
@@ -92,7 +92,7 @@ export interface SankeyChartProps {
   /** Link fill style: 'gradient' blends source to target colors, 'gray' uses flat gray */
   linkColor?: 'gradient' | 'gray';
   linkOpacity?: number;
-  className?: string;
+  className?: string | undefined;
   isDarkMode?: boolean;
   onNodeClick?: (node: SankeyNodeData) => void;
   onLinkClick?: (link: SankeyLinkData) => void;
@@ -178,21 +178,24 @@ export function SankeyChart({
     const secondaryColor = ChartPalette.text('secondary', isDarkMode);
 
     // Compute colors for each node (explicit color > default > categorical)
-    const nodeColors = nodes.map(
+    const nodeColors: string[] = nodes.map(
       (node, index) =>
         node.color ?? defaultNodeColor ?? ChartPalette.categorical(index, isDarkMode),
     );
 
     // Build a map of node name to original node data + computed color for tooltip access
     const nodeDataMap = new Map(
-      nodes.map((n, i) => [n.name, { ...n, computedColor: nodeColors[i] }]),
+      nodes.map((n, i) => [
+        n.name,
+        { ...n, computedColor: nodeColors[i] ?? ChartPalette.categorical(i, isDarkMode) },
+      ]),
     );
 
     const echartsNodes = nodes.map((node, index) => ({
       name: node.name,
-      value: node.value,
+      ...(node.value !== undefined && { value: node.value }),
       itemStyle: {
-        color: nodeColors[index],
+        color: nodeColors[index] ?? ChartPalette.categorical(index, isDarkMode),
       },
     }));
 
@@ -309,13 +312,14 @@ export function SankeyChart({
                   }
                   return safeName;
                 }
-              : undefined,
+              : // Explicit `undefined` clears a previous formatter when ECharts merges options.
+                (undefined as unknown as string),
             rich: shouldShowValues
               ? {
                   value: {
                     fontSize: 11,
                     color: labelColor,
-                    lineHeight: isInlineLayout ? undefined : 16,
+                    lineHeight: (isInlineLayout ? undefined : 16) as number,
                   },
                   name: {
                     fontSize: 12,
@@ -323,7 +327,7 @@ export function SankeyChart({
                     fontWeight: 600,
                   },
                 }
-              : undefined,
+              : (undefined as unknown as Record<string, never>),
           },
         },
       ],

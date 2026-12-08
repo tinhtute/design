@@ -158,8 +158,8 @@ export namespace ChartPalette {
    */
   export function categorical(index: number, isDarkMode = false): string {
     return isDarkMode
-      ? CHART_DARK_COLORS[index % CHART_DARK_COLORS.length]
-      : CHART_LIGHT_COLORS[index % CHART_LIGHT_COLORS.length];
+      ? (CHART_DARK_COLORS[index % CHART_DARK_COLORS.length] ?? ChartCategoricalDarkColors.Blue)
+      : (CHART_LIGHT_COLORS[index % CHART_LIGHT_COLORS.length] ?? ChartCategoricalLightColors.Blue);
   }
 
   /**

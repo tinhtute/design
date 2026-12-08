@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Adapted from cloudflare/kumo (MIT), commit a5800aa3c484ebc58788dce6a0d5eabfd6c00dcf.
  */
@@ -90,9 +92,9 @@ export interface GridProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Grid items to render. */
   children?: React.ReactNode;
   /** Additional CSS classes merged via `cn()`. */
-  className?: string;
+  className?: string | undefined;
   /** Show dividers between grid items on mobile (only works with `"4up"` variant). */
-  mobileDivider?: boolean;
+  mobileDivider?: boolean | undefined;
   /**
    * Gap size between grid items.
    * - `"none"` — No gap
@@ -113,7 +115,7 @@ export interface GridProps extends React.HTMLAttributes<HTMLDivElement> {
    * - `"6up"` — 2 → 3 → 4 → 6 cols
    * - `"1-2-4up"` — 1 → 2 → 4 cols
    */
-  variant?: KumoGridVariant;
+  variant?: KumoGridVariant | undefined;
 }
 
 /** GridItem component props — a single cell within a Grid. */
@@ -121,13 +123,13 @@ export interface GridItemProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Content for this grid cell. */
   children?: React.ReactNode;
   /** Additional CSS classes merged via `cn()`. */
-  className?: string;
+  className?: string | undefined;
 }
 
 interface GridContextValue {
-  variant?: KumoGridVariant;
+  variant?: KumoGridVariant | undefined;
   gap: KumoGridGap;
-  mobileDivider?: boolean;
+  mobileDivider?: boolean | undefined;
 }
 
 const GridContext = React.createContext<GridContextValue>({
@@ -138,7 +140,7 @@ export function gridVariants({
   variant,
   gap = KUMO_GRID_DEFAULT_VARIANTS.gap,
 }: {
-  variant?: KumoGridVariant;
+  variant?: KumoGridVariant | undefined;
   gap?: KumoGridGap;
 } = {}) {
   return cn(
@@ -152,8 +154,8 @@ export function gridItemVariants({
   variant,
   mobileDivider,
 }: {
-  variant?: KumoGridVariant;
-  mobileDivider?: boolean;
+  variant?: KumoGridVariant | undefined;
+  mobileDivider?: boolean | undefined;
 } = {}) {
   return cn(
     mobileDivider &&

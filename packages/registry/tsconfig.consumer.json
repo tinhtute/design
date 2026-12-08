@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "exactOptionalPropertyTypes": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true,
+    "declaration": true,
+    "declarationMap": true
+  },
+  "include": [
+    "src/components/ui",
+    "src/lib/portal-provider.tsx",
+    "src/lib/link-provider.tsx",
+    "../../app/node_modules/next/types/global.d.ts"
+  ]
+}

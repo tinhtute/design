@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Adapted from cloudflare/kumo (MIT), commit 69ff967a00448619feb72367cbbc4d0fa37ecc14 (@cloudflare/kumo@2.15.0).
  */
@@ -47,6 +49,7 @@ const useMenuNavigation = ({ menuRef, direction = 'horizontal' }: UseMenuNavigat
       }
 
       const nextElement = focusableElements[nextIndex];
+      if (!nextElement) return;
       activeElementRef.current = nextElement;
       nextElement.focus();
     };
@@ -97,7 +100,7 @@ type MenuOptionProps = {
   /** Hugeicons icon data or a React element, rendered at 18px */
   icon: IconSvgElement | React.ReactNode;
   /** Unique identifier for the option (used when `optionIds` is true) */
-  id?: number | string;
+  id?: number | string | undefined;
   /** Currently active value from the parent MenuBar */
   isActive?: number | boolean | string | undefined;
   /** Callback when this option is clicked */

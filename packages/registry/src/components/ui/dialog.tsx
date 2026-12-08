@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Adapted from cloudflare/kumo (MIT), commit a5800aa3c484ebc58788dce6a0d5eabfd6c00dcf.
  */
@@ -165,17 +167,17 @@ export function dialogVariants({
  */
 export type DialogProps = KumoDialogVariantsProps & {
   /** Additional CSS classes merged via `cn()`. */
-  className?: string;
+  className?: string | undefined;
   /** Dialog content (typically Title, Description, Close, and action buttons). */
   children: ReactNode;
   /** Inline styles. */
-  style?: CSSProperties;
+  style?: CSSProperties | undefined;
   /**
    * Container element for the portal. Use this to render the dialog inside
    * a Shadow DOM or custom container. Overrides `KumoPortalProvider` context.
    * @default document.body (or KumoPortalProvider container if set)
    */
-  container?: PortalContainer;
+  container?: PortalContainer | undefined;
 };
 
 /**

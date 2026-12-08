@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Adapted from cloudflare/kumo (MIT), commit 69ff967a00448619feb72367cbbc4d0fa37ecc14 (@cloudflare/kumo@2.15.0).
  */
@@ -488,7 +490,7 @@ export type LayerDialogActionProps = Omit<
   'children' | 'className'
 > & {
   children: ReactNode;
-  loading?: boolean;
+  loading?: boolean | undefined;
   /** Related actions exposed from the split-button menu. */
   menu?: ReactNode[];
   /** Accessible name for the split-button menu trigger. */

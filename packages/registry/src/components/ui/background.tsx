@@ -105,7 +105,7 @@ function paint(
           x,
           y,
           Math.max(w, h) * (forest ? 0.18 : 0.45),
-          forest ? '#a4c87970' : ['#155e7588', '#5b3a8270', '#be735f55'][i % 3],
+          forest ? '#a4c87970' : (['#155e7588', '#5b3a8270', '#be735f55'][i % 3] ?? '#155e7588'),
         );
       }
     }
@@ -307,6 +307,7 @@ export function Background({
     };
     const size = new ResizeObserver(resize);
     const intersection = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
       visible = entry.isIntersecting;
       sync();
     });

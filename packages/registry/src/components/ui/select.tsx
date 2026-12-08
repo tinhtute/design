@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * Adapted from cloudflare/kumo (MIT), commit a5800aa3c484ebc58788dce6a0d5eabfd6c00dcf.
  */
@@ -138,7 +140,7 @@ function isItemDescriptor(value: SelectItemValue): value is SelectItemDescriptor
   if (value instanceof Promise) return false;
   // Must have a defined label (not just the key existing)
   const candidate = value as unknown as Record<string, unknown>;
-  return 'label' in candidate && candidate.label !== undefined;
+  return 'label' in candidate && candidate['label'] !== undefined;
 }
 
 /**
@@ -173,7 +175,7 @@ function renderOptionsFromItems<T>(
   // Object-map keys are always strings (Record<string, ...>), so the lookup
   // uses string keys. The array form ({ label, value }[]) does not support
   // descriptors — consumers should use the children API for that case.
-  const disabledLookup = new Map<string, { disabled?: boolean }>();
+  const disabledLookup = new Map<string, { disabled?: boolean | undefined }>();
   if (!Array.isArray(items)) {
     for (const [key, entry] of Object.entries(items)) {
       if (isItemDescriptor(entry)) {
@@ -595,7 +597,7 @@ type OptionProps<T> = {
   children: ReactNode;
   value: T;
   /** When `true`, the option cannot be selected. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Additional CSS classes merged via `cn()`. */
   className?: string;
 };
