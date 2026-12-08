@@ -742,6 +742,22 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "page-container",
+      "type": "registry:ui",
+      "title": "Page Container",
+      "description": "Centred 1400px page shell that owns page padding and the vertical rhythm between sections.",
+      "dependencies": [],
+      "registryDependencies": ["@tinhtute/utils"],
+      "files": [
+        {
+          "path": "src/components/ui/page-container.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/page-container.tsx"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "layer-card",
       "type": "registry:ui",
       "title": "Layer Card",

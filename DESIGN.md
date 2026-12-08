@@ -38,18 +38,18 @@ dark primary button goes from 2.45:1 to 6.61:1.
 | Control                    | `#fff`              | `oklch(20.5% 0 0)` |
 | Default text               | `oklch(20.5% 0 0)`  | `oklch(97% 0 0)`   |
 | Subtle text                | `oklch(55.6% 0 0)`  | `oklch(70.8% 0 0)` |
-| Placeholder text           | `#767676`            | `#808080`           |
+| Placeholder text           | `#767676`           | `#808080`          |
 
 - Status Hues: Success (green), Warning (amber), Danger (crimson), Info (sky blue)
 
 ### Contrast exceptions
 
-| Pair | Kumo value | Local value | Contrast on the actual background |
-| --- | --- | --- | --- |
-| Shared control placeholder, light (`--text-color-kumo-placeholder`) | `oklch(70.8% 0 0)` | `#767676` | 4.54:1 on `#fff` |
-| Shared control placeholder, dark (`--text-color-kumo-placeholder`) | `oklch(55.6% 0 0)` | `#808080` | 4.54:1 on `#171717` |
-| Vesper comment, dark | `#8b8b8b94` | `#8b8b8bdf` | 4.53:1 on `#101010` in docs; 4.56:1 on `#0f0f0f` in the Code demo |
-| Showroom search shortcut, light | Kumo subtle text (`oklch(55.6% 0 0)`) | `#666666` | 4.56:1 on `#e5e5e5` |
+| Pair                                                                | Kumo value                            | Local value | Contrast on the actual background                                 |
+| ------------------------------------------------------------------- | ------------------------------------- | ----------- | ----------------------------------------------------------------- |
+| Shared control placeholder, light (`--text-color-kumo-placeholder`) | `oklch(70.8% 0 0)`                    | `#767676`   | 4.54:1 on `#fff`                                                  |
+| Shared control placeholder, dark (`--text-color-kumo-placeholder`)  | `oklch(55.6% 0 0)`                    | `#808080`   | 4.54:1 on `#171717`                                               |
+| Vesper comment, dark                                                | `#8b8b8b94`                           | `#8b8b8bdf` | 4.53:1 on `#101010` in docs; 4.56:1 on `#0f0f0f` in the Code demo |
+| Showroom search shortcut, light                                     | Kumo subtle text (`oklch(55.6% 0 0)`) | `#666666`   | 4.56:1 on `#e5e5e5`                                               |
 
 Docs code blocks use the upstream Shiki backgrounds (`#fff` and `#101010`), so
 the light syntax colors do not need an override.
@@ -59,6 +59,13 @@ the light syntax colors do not need an override.
 - Spacing unit: 4px (`0.25rem`) base increment
 - Radius: Default `0.375rem` (`6px`), scaled proportionally
 - Elevation: Multi-layer subtle box shadows (`shadow-sm`, `shadow-md`)
+
+## Layout grid
+
+- Container: `mx-auto max-w-350` (1400px), rendered by `PageContainer` (`@/components/ui/page-container`).
+- Page padding: `p-6 md:p-8 lg:px-10` (24px → 32px → 40px horizontal). Only the page container owns it; sections add no horizontal padding.
+- Columns: `Grid` presets `2up` / `3up` / `4up` with gap `base`, plus `hero` (`grid-cols-1 lg:grid-cols-[1.1fr_1fr]`) for a lead section. 1 column at 390px, 2 at 768px.
+- Vertical rhythm between sections: `gap-4 md:gap-6` (16px → 24px), set on the page container.
 
 ## Motion & Transitions
 
