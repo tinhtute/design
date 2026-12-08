@@ -55,7 +55,7 @@ export const KUMO_BUTTON_VARIANTS = {
   variant: {
     primary: {
       classes:
-        'relative overflow-hidden bg-(--kumo-button-emphasis-bg) !text-white ring ring-(--kumo-button-emphasis-ring) focus:ring-(--kumo-button-emphasis-ring) focus-visible:ring-(--kumo-button-emphasis-ring) active:ring-(--kumo-button-emphasis-ring) disabled:opacity-50',
+        'relative overflow-hidden bg-(--kumo-button-emphasis-bg) !text-primary-foreground ring ring-(--kumo-button-emphasis-ring) focus:ring-(--kumo-button-emphasis-ring) focus-visible:ring-(--kumo-button-emphasis-ring) active:ring-(--kumo-button-emphasis-ring) disabled:opacity-50',
       description: 'High-emphasis button for primary actions',
     },
     secondary: {
@@ -136,7 +136,7 @@ export function buttonVariants({
 
   return cn(
     // Base styles
-    'group flex w-max shrink-0 items-center font-medium select-none',
+    'group flex w-max shrink-0 items-center justify-center font-medium select-none',
     'border-0 shadow-xs',
     'outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kumo-focus',
     'transition-transform duration-fast ease-standard motion-safe:not-disabled:active:scale-[0.97] motion-reduce:transition-none',
@@ -174,8 +174,9 @@ const getEmphasisStyle = (variant: KumoButtonVariant) => {
 
   return {
     '--kumo-button-emphasis-ring': `color-mix(in oklch, ${token}, black 10%)`,
-    '--kumo-button-emphasis-bg': `color-mix(in oklch, ${token}, white 30%)`,
-    '--kumo-button-emphasis-gradient-start': `color-mix(in oklch, ${token}, white 15%)`,
+    // Light enough to read as a highlight, dark enough to keep a white label at ≥4.5:1 on hover.
+    '--kumo-button-emphasis-bg': `color-mix(in oklch, ${token}, white 15%)`,
+    '--kumo-button-emphasis-gradient-start': `color-mix(in oklch, ${token}, white 8%)`,
     '--kumo-button-emphasis-gradient-end': token,
   } satisfies React.CSSProperties & Record<`--${string}`, string>;
 };

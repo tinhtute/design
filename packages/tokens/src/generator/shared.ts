@@ -1,10 +1,11 @@
 import type { KumoCompatToken, Mode, Theme } from './types';
 
 // Resolved colors from kumo-ui.com (Kumo 2.19.1, commit 2217abe).
-// Blue brand fill, hover, and links use cyan; status and badge blues stay upstream.
+// Blue brand fill, hover, and links use the navy primary; status and badge blues stay upstream.
+// Dark canvas is the page background (no darker shell layer); elevated cards sit 3 L points above it.
 export const KUMO_COMPAT: Record<string, KumoCompatToken> = {
-  canvas: { light: 'oklch(98.75% 0 0)', dark: 'oklch(10% 0 0)' },
-  elevated: { light: 'oklch(98% 0 0)', dark: 'oklch(12% 0 0)' },
+  canvas: { light: 'oklch(98.75% 0 0)', dark: 'var(--background)' },
+  elevated: { light: 'oklch(98% 0 0)', dark: 'oklch(20% 0 0)' },
   recessed: { light: 'oklch(96.5% 0 0)', dark: 'oklch(15% 0 0)' },
   base: { mapsTo: 'var(--background)' },
   tint: { mapsTo: 'var(--muted)' },
@@ -15,7 +16,7 @@ export const KUMO_COMPAT: Record<string, KumoCompatToken> = {
   fill: { light: 'oklch(92.2% 0 0)', dark: 'oklch(26.9% 0 0)' },
   'fill-hover': { light: 'oklch(96.5% 0 0)', dark: 'oklch(26.9% 0 0)' },
   brand: { mapsTo: 'var(--primary)' },
-  'brand-hover': { light: 'oklch(45% 0.085 224.283)', dark: 'oklch(45% 0.085 224.283)' },
+  'brand-hover': { light: 'oklch(33% 0.065 236)', dark: 'oklch(78% 0.07 235)' },
   line: { mapsTo: 'var(--border)' },
   hairline: { light: 'oklch(93.5% 0 0)', dark: 'oklch(26.9% 0 0)' },
   focus: { light: 'oklch(15% 0 0)', dark: 'oklch(93.5% 0 0)' },
@@ -70,10 +71,11 @@ export const TEXT_KUMO_COMPAT: Record<string, KumoCompatToken> = {
   inverse: { light: 'oklch(97% 0 0)', dark: 'oklch(20.5% 0 0)' },
   strong: { light: 'oklch(14.5% 0 0)', dark: 'oklch(98.5% 0 0)' },
   subtle: { mapsTo: 'var(--muted-foreground)' },
+  tertiary: { light: 'oklch(55.8% 0 0)', dark: 'oklch(65% 0 0)' },
   inactive: { light: 'oklch(87% 0 0)', dark: 'oklch(43.9% 0 0)' },
   placeholder: { light: '#767676', dark: '#808080' },
   brand: { light: '#f6821f', dark: '#f6821f' },
-  link: { light: 'oklch(45% 0.085 224.283)', dark: 'oklch(78.9% 0.154 211.53)' },
+  link: { mapsTo: 'var(--primary)' },
   info: { light: 'oklch(42.4% 0.199 265.638)', dark: 'oklch(70.7% 0.165 254.624)' },
   success: { light: 'oklch(43.2% 0.095 166.913)', dark: 'oklch(90.5% 0.093 164.15)' },
   danger: { light: 'oklch(50.5% 0.213 27.518)', dark: 'oklch(70.4% 0.191 22.216)' },
