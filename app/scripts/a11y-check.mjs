@@ -180,6 +180,14 @@ async function scanInteractiveStates(dark) {
     await page.goto(`${baseUrl}${route}`);
     await main.getByRole('heading', { name: heading, exact: true }).waitFor();
     await page.locator(`html[data-mode="${dark ? 'dark' : 'light'}"]`).waitFor();
+    // A hash change can queue a title focus for the next frame (Playground);
+    // let it land before a scan moves focus itself.
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(resolve)),
+        ),
+    );
   }
 
   async function waitForPopupOpacity(popup) {
