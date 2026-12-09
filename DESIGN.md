@@ -41,7 +41,7 @@ dark primary is 8.10:1 (8.82:1 and 9.38:1).
 | Base (`--background`)      | `#fff`              | `oklch(17% 0 0)`    |
 | Control                    | `#fff`              | `oklch(20.5% 0 0)`  |
 | Default text               | `oklch(20.5% 0 0)`  | `oklch(97% 0 0)`    |
-| Subtle text                | `oklch(55.6% 0 0)`  | `oklch(78% 0 0)`    |
+| Subtle text                | `oklch(48% 0 0)`    | `oklch(78% 0 0)`    |
 | Tertiary text              | `oklch(55.8% 0 0)`  | `oklch(65% 0 0)`    |
 | Placeholder text           | `#767676`           | `#808080`           |
 
@@ -54,11 +54,12 @@ Three steps, each at least 4.5:1 on base (`--background`):
 | Step                                                          | Light                       | Dark                      |
 | ------------------------------------------------------------- | --------------------------- | ------------------------- |
 | Default (`text-kumo-default`)                                 | `oklch(20.5% 0 0)`, 17.93:1 | `oklch(97% 0 0)`, 17.58:1 |
-| Subtle (`text-kumo-subtle`, `--muted-foreground`)             | `oklch(55.6% 0 0)`, 4.74:1  | `oklch(78% 0 0)`, 9.56:1  |
+| Subtle (`text-kumo-subtle`, `--muted-foreground`)             | `oklch(48% 0 0)`, 6.58:1    | `oklch(78% 0 0)`, 9.56:1  |
 | Tertiary (`text-kumo-tertiary`, `--text-color-kumo-tertiary`) | `oklch(55.8% 0 0)`, 4.67:1  | `oklch(65% 0 0)`, 5.93:1  |
 
-Light subtle text already sits near the 4.5:1 floor on `#fff`, so light
-tertiary is only 0.2 L lighter than subtle.
+Light tertiary sits near the 4.5:1 floor on `#fff`, so light subtle is
+darkened to `oklch(48% 0 0)` to keep the three light steps distinct
+(20.5 / 48 / 55.8 L).
 
 ### Dark surface ladder
 
