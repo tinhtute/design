@@ -227,7 +227,7 @@ test.describe('compact docs', () => {
       });
       await expect(configBlock).toHaveAttribute('data-scrolled-end', '');
 
-      const status = page.locator('.docs-copy-status');
+      const status = page.locator('[data-docs-copy-status]');
       for (let index = 0; index < 4; index += 1) {
         const block = blocks.nth(index);
         const expected = await block.locator('pre').textContent();

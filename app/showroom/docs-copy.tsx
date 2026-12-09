@@ -126,7 +126,8 @@ export function DocsCopy() {
       ref={statusRef}
       aria-live="polite"
       aria-atomic="true"
-      className="docs-copy-status sr-only"
+      data-docs-copy-status=""
+      className="sr-only"
     />
   );
 }
