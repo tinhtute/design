@@ -3,13 +3,13 @@
   "description": "Default @tinhtute/design theme — Kumo palette with navy primary, Mona Sans + Google Sans Code + Literata, light + dark.",
   "radius": "0.125rem",
   "radiusScale": {
-    "sm": 0.6,
-    "md": 0.8,
+    "sm": 1,
+    "md": 1,
     "lg": 1,
-    "xl": 1.4,
-    "2xl": 1.8,
-    "3xl": 2.2,
-    "4xl": 2.6
+    "xl": 2,
+    "2xl": 2,
+    "3xl": 3,
+    "4xl": 4
   },
   "colors": {
     "light": {
