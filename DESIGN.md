@@ -83,7 +83,7 @@ the light syntax colors do not need an override.
 ## Layout & Rhythm
 
 - Spacing unit: 4px (`0.25rem`) base increment
-- Radius: Default `0.125rem` (`2px`), scaled proportionally by `radiusScale`
+- Radius: Default `0.125rem` (`2px`), scaled by `radiusScale`: `sm`/`md`/`lg` 1× (every control is 2px), `xl`/`2xl` 2× (4px), `3xl` 3×, `4xl` 4× (large overlays reach 6–8px); `rounded-full` unchanged
 - Elevation: Multi-layer subtle box shadows (`shadow-sm`, `shadow-md`)
 
 ## Layout grid
