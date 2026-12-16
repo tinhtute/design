@@ -43,13 +43,13 @@ already define a selector-based dark variant, add this to your main stylesheet:
 
 ## Brand values
 
-- Primary: cyan-700 (`oklch(52% 0.105 223.128)`) in light mode, mixed with
-  10% black in dark mode. Primary links use cyan-800 in light and cyan-400
-  in dark.
+- Primary: navy `#124b68` in light mode, `oklch(72% 0.08 235)` in dark mode.
+  Primary links use `--primary` in both modes.
 - Focus ring: `oklch(15% 0 0)` light, `oklch(93.5% 0 0)` dark.
-- Radius: `4px`, scaled proportionally for `sm`/`md`/`lg`/`xl`.
-- Type: Archivo for sans, Google Sans Code for mono, Literata for the serif
-  and heading slots.
+- Radius: `5px` for standard controls and `6px` for `xl` and larger surfaces,
+  inside the 5–6px brand constraint.
+- Type: Familjen Grotesk for sans, Google Sans Code for mono, Literata for the
+  serif and heading slots.
 
 Surfaces, borders, and text follow Kumo 2.19.1, including its separate line
 and hairline colors. Status and badge blues are not primary colors and stay blue.

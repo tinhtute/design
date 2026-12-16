@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { Google_Sans_Code, Literata, Mona_Sans } from 'next/font/google';
+import { Familjen_Grotesk, Google_Sans_Code, Literata } from 'next/font/google';
 import './globals.css';
 
-const fontSans = Mona_Sans({
+const fontSans = Familjen_Grotesk({
   subsets: ['latin', 'vietnamese'],
   variable: '--font-sans',
   display: 'swap',

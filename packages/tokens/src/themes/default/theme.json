@@ -1,15 +1,16 @@
 {
   "name": "default",
-  "description": "Default @tinhtute/design theme — Kumo palette with navy primary, Mona Sans + Google Sans Code + Literata, light + dark.",
-  "radius": "0.125rem",
+  "description": "Default @tinhtute/design theme — Kumo palette with navy primary, Familjen Grotesk + Google Sans Code + Literata, light + dark.",
+  "radius": "0.3125rem",
   "radiusScale": {
+    "xs": 1,
     "sm": 1,
     "md": 1,
     "lg": 1,
-    "xl": 2,
-    "2xl": 2,
-    "3xl": 3,
-    "4xl": 4
+    "xl": 1.2,
+    "2xl": 1.2,
+    "3xl": 1.2,
+    "4xl": 1.2
   },
   "colors": {
     "light": {
@@ -83,7 +84,7 @@
   },
   "typography": {
     "fontFamily": {
-      "sans": "\"Mona Sans\", ui-sans-serif, sans-serif, system-ui",
+      "sans": "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif",
       "mono": "\"Google Sans Code\", ui-monospace, monospace",
       "serif": "Literata, ui-serif, Georgia, serif",
       "heading": "var(--font-serif)"

@@ -129,7 +129,8 @@ export type CssTree = { [key: string]: string | CssTree };
  * referenced by ported components; without them they generate no CSS.
  * Deliberate deviations: the toast/clipboard bump animations use ease-out-quart
  * instead of upstream's overshoot curve (DESIGN.md bans bounce/elastic easing),
- * and the reduced-motion guard covers both bump classes and the skeleton shimmer.
+ * the reduced-motion guard covers both bump classes and the skeleton shimmer,
+ * and the skeleton radius follows `--radius` instead of upstream's fixed 2px.
  * Kept as a CssTree so it can ship both as theme.css text and as the
  * structured `css` field on the registry theme item.
  */
@@ -192,7 +193,7 @@ export const KUMO_UTILITY_CSS: CssTree = {
     height: '0.5rem',
     width: 'var(--skeleton-width)',
     'background-color': '#f3f4f6',
-    'border-radius': '2px',
+    'border-radius': 'var(--radius)',
     position: 'relative',
     overflow: 'hidden',
   },
