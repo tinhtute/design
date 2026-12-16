@@ -53,9 +53,10 @@ const sampleGeoJson: MapGeoJson = {
 
 export function Demo() {
   return (
-    <div className="h-64 min-w-0 max-w-full overflow-hidden">
+    <div className="min-w-0 max-w-full">
       <ChoroplethMap
         echarts={echarts}
+        height={256}
         geoJson={sampleGeoJson}
         data={[
           { country: 'United States', count: 1200 },

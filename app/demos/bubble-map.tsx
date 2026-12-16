@@ -53,9 +53,10 @@ export const notes =
 
 export function Demo() {
   return (
-    <div className="h-64 min-w-0 max-w-full overflow-hidden">
+    <div className="min-w-0 max-w-full">
       <BubbleMap
         echarts={echarts}
+        height={256}
         geoJson={sampleGeoJson}
         data={[
           { city: 'San Francisco', lon: -122.4, lat: 37.7, count: 120 },
