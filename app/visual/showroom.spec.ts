@@ -367,5 +367,6 @@ async function capture(
       }
     });
   }
-  await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: false });
+  // The docs-page test captures several shots; soft failures let later shots render.
+  await expect.soft(page).toHaveScreenshot(`${name}.png`, { fullPage: false });
 }
