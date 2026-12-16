@@ -14,7 +14,7 @@
 
 ## Typography
 
-- Sans: Mona Sans, ui-sans-serif, system-ui, sans-serif (`--font-sans`)
+- Sans: Familjen Grotesk, ui-sans-serif, system-ui, sans-serif (`--font-sans`)
 - Mono: Google Sans Code, ui-monospace, monospace (`--font-mono`)
 - Serif / heading: Literata, ui-serif, Georgia, serif (`--font-serif`, `--font-heading`)
 - Headings: Semibold, default tracking (Kumo `font-tracking`), fluid scale
@@ -83,7 +83,7 @@ the light syntax colors do not need an override.
 ## Layout & Rhythm
 
 - Spacing unit: 4px (`0.25rem`) base increment
-- Radius: Default `0.125rem` (`2px`), scaled by `radiusScale`: `sm`/`md`/`lg` 1× (every control is 2px), `xl`/`2xl` 2× (4px), `3xl` 3×, `4xl` 4× (large overlays reach 6–8px); `rounded-full` unchanged
+- Radius: Default `0.3125rem` (`5px`), scaled by `radiusScale`: `xs`/`sm`/`md`/`lg` 1× (every control is 5px), `xl` through `4xl` 1.2× (6px), keeping standard radii inside the 5–6px brand constraint; `rounded-full` unchanged
 - Elevation: Multi-layer subtle box shadows (`shadow-sm`, `shadow-md`)
 
 ## Layout grid
