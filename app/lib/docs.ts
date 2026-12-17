@@ -32,6 +32,10 @@ const DOC_ENTRIES: { slug: string; description: string }[] = [
     description: 'Token layers, light and dark mode, and the theme item.',
   },
   {
+    slug: 'atmosphere',
+    description: 'Micro-dither texture, translucent product surfaces, and readability rules.',
+  },
+  {
     slug: 'motion',
     description: 'Duration and easing tokens, rules, and reduced-motion fallbacks.',
   },
