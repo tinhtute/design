@@ -93,6 +93,11 @@ the light syntax colors do not need an override.
 - Columns: `Grid` presets `2up` / `3up` / `4up` with gap `base`, plus `hero` (`grid-cols-1 lg:grid-cols-[1.1fr_1fr]`) for a lead section. 1 column at 390px, 2 at 768px.
 - Vertical rhythm between sections: `gap-4 md:gap-6` (16px → 24px), set on the page container.
 
+## Atmosphere
+
+- `dither-depth` is the brand texture: an anchored ordered-dither lattice in the primary ink, with tone/coverage doing the movement rather than the pixel grid. It frames elevated product surfaces; it does not sit underneath body copy.
+- Showroom demo stages use the texture as a thin atmospheric frame around a `bg-card` product surface. The outer treatment stays inside the 5–6px radius system and uses `ring` + shadow depth rather than marketing-page radii.
+
 ## Motion & Transitions
 
 - Durations: `fast` 100ms (hover, toggles), `base` 200ms (overlays, indicators), `slow` 400ms (one-off value changes) — utilities `duration-fast|base|slow`

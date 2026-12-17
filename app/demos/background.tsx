@@ -8,10 +8,10 @@ import {
 } from '@/components/ui/background';
 
 export const notes =
-  '17 original Canvas 2D background studies inspired by broad visual categories, not copied shaders. Motion is opt-in in this demo; the component pauses offscreen, in hidden tabs and for reduced motion. No WebGL or external dependencies. The designs.here Pro items are not included.';
+  '18 original Canvas 2D background studies inspired by broad visual categories, not copied shaders. Motion is opt-in in this demo; the component pauses offscreen, in hidden tabs and for reduced motion. No WebGL or external dependencies. The designs.here Pro items are not included.';
 
 export function Demo() {
-  const [variant, setVariant] = useState<BackgroundVariant>('dither-wave');
+  const [variant, setVariant] = useState<BackgroundVariant>('dither-depth');
   const [animated, setAnimated] = useState(false);
   return (
     <div className="grid w-full gap-5">

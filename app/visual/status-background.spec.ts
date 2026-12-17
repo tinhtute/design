@@ -38,7 +38,7 @@ test('all background studies paint distinct art, resize and repaint for theme ch
   page,
 }) => {
   await page.goto('/#background');
-  const canvas = page.locator('[data-background] canvas').first();
+  const canvas = page.locator('[data-demo-stage-content] [data-background] canvas').first();
   const image = () => canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL());
   await expect
     .poll(() => canvas.evaluate((element: HTMLCanvasElement) => element.width))
@@ -54,7 +54,7 @@ test('all background studies paint distinct art, resize and repaint for theme ch
     await expect.poll(image).not.toBe('data:,');
     frames.add(await image());
   }
-  expect(frames.size).toBe(17);
+  expect(frames.size).toBe(18);
   await page.getByRole('combobox', { name: 'Background', exact: true }).selectOption('dither-wave');
   await page.getByRole('button', { name: 'Dark theme' }).click();
   await expect.poll(image).not.toBe(light);
@@ -73,7 +73,7 @@ test('all background studies paint distinct art, resize and repaint for theme ch
 
 test('background motion can be stopped and reduced motion freezes the canvas', async ({ page }) => {
   await page.goto('/#background');
-  const canvas = page.locator('[data-background] canvas').first();
+  const canvas = page.locator('[data-demo-stage-content] [data-background] canvas').first();
   const image = () => canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL());
   const animate = page.getByRole('checkbox', { name: 'Animate', exact: true });
   await expect

@@ -8,6 +8,7 @@ import { Tabs } from '@base-ui/react/tabs';
 import Link from 'next/link';
 import { ComponentSearch } from '@/showroom/component-search';
 import { CopyForAgent } from '@/showroom/copy-for-agent';
+import { DemoStage } from '@/showroom/demo-stage';
 import { SkipLink } from '@/showroom/skip-link';
 import { Button } from '@/components/ui/button';
 import { ClipboardText } from '@/components/ui/clipboard-text';
@@ -256,7 +257,7 @@ export function Playground({ catalog }: { catalog: ShowroomCatalogItem[] }) {
               <main
                 id={DEMO_CONTENT_ID}
                 tabIndex={-1}
-                className="showroom-dither flex-1 overflow-y-auto px-4 py-8 sm:px-8 sm:py-10"
+                className="flex-1 overflow-y-auto px-4 py-8 sm:px-8 sm:py-10"
               >
                 <div className="mx-auto grid max-w-5xl gap-6 max-sm:grid-cols-1">
                   <div className="grid gap-2">
@@ -312,11 +313,10 @@ export function Playground({ catalog }: { catalog: ShowroomCatalogItem[] }) {
                         value="demo"
                         className="grid grid-cols-1 gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-offset-2 focus-visible:ring-offset-kumo-base rounded-sm"
                       >
-                        <div
-                          ref={previewRef}
-                          className="showroom-dither rounded-lg border border-dashed border-kumo-hairline bg-kumo-canvas p-4 max-sm:overflow-x-auto sm:p-6"
-                        >
-                          {entry ? <entry.Demo /> : <Text>Unknown component.</Text>}
+                        <div ref={previewRef}>
+                          <DemoStage>
+                            {entry ? <entry.Demo /> : <Text>Unknown component.</Text>}
+                          </DemoStage>
                         </div>
                         {entry ? (
                           <p className="max-w-prose text-sm leading-6 text-kumo-default">

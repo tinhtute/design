@@ -1845,7 +1845,7 @@
       "name": "background",
       "type": "registry:ui",
       "title": "Background",
-      "description": "17 original decorative Canvas 2D background studies with visibility-aware animation.",
+      "description": "18 original decorative Canvas 2D background studies with visibility-aware animation.",
       "dependencies": [],
       "registryDependencies": ["@tinhtute/utils"],
       "files": [
