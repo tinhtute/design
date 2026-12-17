@@ -187,6 +187,19 @@ test.describe('showroom demos', () => {
     await expect(page.getByRole('button', { name: 'Dark theme' })).toBeInViewport({ ratio: 1 });
   });
 
+  test('lets wide demos scroll within the product surface at tablet widths', async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 900 });
+    await page.goto('/#date-range-picker');
+    const content = page.locator('[data-demo-stage-content]').first();
+    const nextMonth = page.getByRole('button', { name: 'Next month' });
+    await expect
+      .poll(() => content.evaluate((element) => element.scrollWidth - element.clientWidth))
+      .toBeGreaterThan(0);
+    await nextMonth.scrollIntoViewIfNeeded();
+    await expect(nextMonth).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(768);
+  });
+
   test('keeps the same catalog number in the rail and component heading', async ({ page }) => {
     await page.goto('/#input');
     const rail = page.getByRole('complementary');
