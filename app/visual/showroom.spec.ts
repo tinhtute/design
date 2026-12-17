@@ -154,11 +154,15 @@ test.describe('showroom demos', () => {
           ),
         )
         .toEqual([true, true, true]);
-    await assertPalette(['oklch(98.75% 0 0)', '#fff', '#124b68']);
+    await assertPalette(['oklch(98.75% 0 0)', 'oklch(100% 0 0 / 0.9)', '#124b68']);
 
     await theme.click();
     await expect(page.locator('html')).toHaveClass(/\bdark\b/);
-    await assertPalette(['oklch(17% 0 0)', 'oklch(20% 0 0)', 'oklch(72% 0.08 235)']);
+    await assertPalette([
+      'oklch(17% 0 0)',
+      'oklch(20% 0 0 / 0.9)',
+      'oklch(72% 0.08 235)',
+    ]);
   });
 
   test('keeps narrow showroom controls and wide demos reachable', async ({ page }) => {

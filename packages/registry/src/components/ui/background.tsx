@@ -158,7 +158,7 @@ function paint(
 
   if (variant === 'dither-depth') {
     // Ordered quantization over a fixed lattice: tone and coverage may move, the pixels do not.
-    const cell = 5;
+    const cell = 4;
     for (let y = cell / 2; y < h; y += cell) {
       const ny = y / h;
       for (let x = cell / 2; x < w; x += cell) {
@@ -173,7 +173,7 @@ function paint(
           smoothstep(0, 0.12, 1 - nx) *
           smoothstep(0, 0.18, ny) *
           smoothstep(0, 0.18, 1 - ny);
-        const coverage = 0.55 + edge * 0.45;
+        const coverage = 0.34 + edge * 0.44;
         const threshold = bayer8(Math.floor(x / cell), Math.floor(y / cell));
         if (coverage < threshold) continue;
 
@@ -182,8 +182,8 @@ function paint(
           2,
           Math.floor(level) + (threshold < coverage * (level % 1) ? 1 : 0),
         );
-        const size = cell * (shade === 0 ? 0.55 : shade === 1 ? 0.78 : 0.95);
-        ctx.globalAlpha = shade === 0 ? 0.18 : shade === 1 ? 0.38 : 0.68;
+        const size = cell * (shade === 0 ? 0.28 : shade === 1 ? 0.45 : 0.6);
+        ctx.globalAlpha = shade === 0 ? 0.14 : shade === 1 ? 0.3 : 0.52;
         ctx.fillRect(x - size / 2, y - size / 2, size, size);
       }
     }
