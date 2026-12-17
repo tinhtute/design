@@ -15,7 +15,7 @@ export function DemoStage({ children }: { children: ReactNode }) {
       />
       <div
         data-demo-stage-content
-        className="relative z-10 overflow-x-auto rounded-lg bg-card p-3 shadow-md ring ring-kumo-line sm:p-6"
+        className="relative z-10 overflow-x-auto rounded-lg bg-card/90 p-3 shadow-md ring ring-kumo-line sm:p-6"
       >
         {children}
       </div>

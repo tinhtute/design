@@ -95,8 +95,8 @@ the light syntax colors do not need an override.
 
 ## Atmosphere
 
-- `dither-depth` is the brand texture: an anchored ordered-dither lattice in the primary ink, with tone/coverage doing the movement rather than the pixel grid. It frames elevated product surfaces; it does not sit underneath body copy.
-- Showroom demo stages use the texture as a thin atmospheric frame around a `bg-card` product surface. The outer treatment stays inside the 5–6px radius system and uses `ring` + shadow depth rather than marketing-page radii.
+- `dither-depth` is the brand texture: a fine anchored ordered-dither lattice in the primary ink, with tone/coverage doing the movement rather than the pixel grid. Keep it sparse and micro-scale; it frames elevated product surfaces and does not sit underneath body copy.
+- Showroom demo stages use the texture as a thin atmospheric frame around a translucent `bg-card/90` product surface. Keep translucency high enough for text contrast, and avoid heavy backdrop blur that destroys the crisp grain. The outer treatment stays inside the 5–6px radius system and uses `ring` + shadow depth rather than marketing-page radii.
 
 ## Motion & Transitions
 
