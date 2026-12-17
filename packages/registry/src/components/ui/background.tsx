@@ -14,6 +14,7 @@ export const BACKGROUND_VARIANTS = [
   'eclipse',
   'night-sky',
   'dither-field',
+  'dither-depth',
   'halftone-drift',
   'contours',
   'wind',
@@ -35,6 +36,23 @@ export interface BackgroundProps extends ComponentProps<'div'> {
 const noise = (n: number) => {
   const value = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return value - Math.floor(value);
+};
+
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+
+const smoothstep = (start: number, end: number, value: number) => {
+  const t = clamp01((value - start) / (end - start));
+  return t * t * (3 - 2 * t);
+};
+
+const bayer8 = (x: number, y: number) => {
+  let value = 0;
+  for (let bit = 0; bit < 3; bit++) {
+    const xBit = (x >> bit) & 1;
+    const yBit = (y >> bit) & 1;
+    value |= ((xBit ^ yBit) << (5 - 2 * bit)) | (yBit << (4 - 2 * bit));
+  }
+  return (value + 0.5) / 64;
 };
 
 function paint(
@@ -134,6 +152,40 @@ function paint(
       const x = (noise(i) * w + Math.sin(t * speed + i) * 8 + w) % w;
       const y = variant === 'embers' ? h - ((noise(i + 5) + t * speed) % 1) * h : noise(i + 5) * h;
       dot(x, y, 0.4 + noise(i + 8) * 1.3, 0.25 + (Math.sin(t * 0.5 + i) + 1) * 0.25);
+    }
+    return;
+  }
+
+  if (variant === 'dither-depth') {
+    // Ordered quantization over a fixed lattice: tone and coverage may move, the pixels do not.
+    const cell = 5;
+    for (let y = cell / 2; y < h; y += cell) {
+      const ny = y / h;
+      for (let x = cell / 2; x < w; x += cell) {
+        const nx = x / w;
+        const cloud =
+          Math.sin(nx * 3.2 + ny * 1.4 + t * 0.22) * 0.46 +
+          Math.sin((nx * 1.2 - ny * 1.8) * 2.4 - t * 0.13) * 0.34 +
+          Math.sin((nx * 2.1 + ny * 2.7) * 1.7 + t * 0.09) * 0.2;
+        const tone = clamp01(0.5 + cloud * 0.5);
+        const edge =
+          smoothstep(0, 0.12, nx) *
+          smoothstep(0, 0.12, 1 - nx) *
+          smoothstep(0, 0.18, ny) *
+          smoothstep(0, 0.18, 1 - ny);
+        const coverage = 0.55 + edge * 0.45;
+        const threshold = bayer8(Math.floor(x / cell), Math.floor(y / cell));
+        if (coverage < threshold) continue;
+
+        const level = tone * 2;
+        const shade = Math.min(
+          2,
+          Math.floor(level) + (threshold < coverage * (level % 1) ? 1 : 0),
+        );
+        const size = cell * (shade === 0 ? 0.55 : shade === 1 ? 0.78 : 0.95);
+        ctx.globalAlpha = shade === 0 ? 0.18 : shade === 1 ? 0.38 : 0.68;
+        ctx.fillRect(x - size / 2, y - size / 2, size, size);
+      }
     }
     return;
   }
@@ -336,7 +388,7 @@ export function Background({
       {...props}
       data-background={variant}
       className={cn(
-        'relative isolate min-h-64 overflow-hidden rounded-xl bg-kumo-canvas text-kumo-brand',
+        'relative isolate min-h-64 overflow-hidden rounded-xl bg-kumo-canvas text-primary',
         className,
       )}
     >

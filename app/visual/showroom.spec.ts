@@ -119,16 +119,19 @@ test.describe('showroom demos', () => {
     await expect.poll(() => usesBackground('--color-neutral-700')).toBe(true);
   });
 
-  test('uses the Kumo preview canvas and borders with a navy primary in both modes', async ({
+  test('uses layered Kumo preview surfaces with a navy primary in both modes', async ({
     page,
   }) => {
     await page.goto('/#button');
-    const preview = page.getByRole('tabpanel').locator('.border-dashed').first();
+    const panel = page.getByRole('tabpanel');
+    const stage = panel.locator('[data-demo-stage]').first();
     const theme = page.getByRole('button', { name: 'Dark theme' });
 
     const matchPalette = (expected: string[]) =>
-      preview.evaluate((element, colors) => {
-        const css = getComputedStyle(element);
+      stage.evaluate((element, colors) => {
+        const contentElement = element.querySelector('[data-demo-stage-content]')!;
+        const stageCss = getComputedStyle(element);
+        const contentCss = getComputedStyle(contentElement);
         const canvas = document.createElement('canvas').getContext('2d')!;
         const toPixel = (value: string) => {
           canvas.clearRect(0, 0, 1, 1);
@@ -138,9 +141,9 @@ test.describe('showroom demos', () => {
           return Array.from(canvas.getImageData(0, 0, 1, 1).data);
         };
         return [
-          css.backgroundColor,
-          css.borderTopColor,
-          css.getPropertyValue('--primary').trim(),
+          stageCss.backgroundColor,
+          contentCss.backgroundColor,
+          stageCss.getPropertyValue('--primary').trim(),
         ].map((actual, i) => [toPixel(actual), toPixel(colors[i])]);
       }, expected);
     const assertPalette = (expected: string[]) =>
@@ -151,11 +154,11 @@ test.describe('showroom demos', () => {
           ),
         )
         .toEqual([true, true, true]);
-    await assertPalette(['oklch(98.75% 0 0)', 'oklch(93.5% 0 0)', '#124b68']);
+    await assertPalette(['oklch(98.75% 0 0)', '#fff', '#124b68']);
 
     await theme.click();
     await expect(page.locator('html')).toHaveClass(/\bdark\b/);
-    await assertPalette(['oklch(17% 0 0)', 'oklch(26.9% 0 0)', 'oklch(72% 0.08 235)']);
+    await assertPalette(['oklch(17% 0 0)', 'oklch(20% 0 0)', 'oklch(72% 0.08 235)']);
   });
 
   test('keeps narrow showroom controls and wide demos reachable', async ({ page }) => {
