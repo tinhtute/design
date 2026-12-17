@@ -4,6 +4,7 @@ import ts from 'typescript';
 import type { CatalogItem, DemoCodePayload } from '../lib/agent-catalog-model';
 
 const pilots = [
+  'background',
   'button',
   'badge',
   'field',
@@ -139,6 +140,7 @@ test('serves a plain-text agent index and full component reference', async ({ re
   expect(await fullAlias.text()).toBe(fullText);
   expect(indexText).toMatch(/^# mono UI\n\n> .+/);
   expect(indexText).toContain('[Getting started](https://design.tinhtute.me/docs)');
+  expect(indexText).toContain('[Atmosphere](https://design.tinhtute.me/docs/atmosphere)');
   expect(indexText).toContain('(https://design.tinhtute.me/llms-full.txt)');
   expect(indexText).toContain('(https://design.tinhtute.me/agent-catalog.json)');
   for (const item of items) {
@@ -156,6 +158,8 @@ test('serves a plain-text agent index and full component reference', async ({ re
     if (item.example) expect(section).toContain(`\`\`\`tsx\n${item.example}\n\`\`\``);
   }
   expect(fullText).toContain('Default: secondary.');
+  expect(fullText).toContain('Prefer `dither-depth` for the brand micro-dither treatment');
+  expect(fullText).toContain('Pass `animated={false}` for quiet frames');
 });
 
 test('reveals and copies complete prop types without mobile page overflow', async ({

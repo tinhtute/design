@@ -1,6 +1,22 @@
 import type { AgentGuide } from './agent-catalog-model';
 
 export const AGENT_GUIDES: Record<string, AgentGuide & { aliases: string[] }> = {
+  background: {
+    aliases: ['atmosphere', 'dither', 'dither depth', 'canvas texture'],
+    useWhen:
+      'Add decorative product atmosphere behind a contained hero, preview, empty state, or elevated surface.',
+    avoidWhen:
+      'The texture would sit underneath page-level body copy, dense data, long reading content, or carry meaning by itself.',
+    anatomy: ['Background', 'variant', 'optional animation', 'foreground content'],
+    states: ['static', 'animated', 'offscreen paused', 'reduced motion'],
+    rules: [
+      'Prefer `dither-depth` for the brand micro-dither treatment; keep it sparse and micro-scale.',
+      'Pair it with an elevated `bg-card/90` product surface only while the faint show-through stays well below text contrast.',
+      'Use an opaque surface for dense forms, data-heavy content, or readability-critical screens.',
+      'Pass `animated={false}` for quiet frames; animation must stay subtle and already has reduced-motion handling.',
+      'Do not use texture as the only carrier of state or meaning; foreground content must remain accessible.',
+    ],
+  },
   button: {
     aliases: ['cta', 'call to action'],
     useWhen: 'Trigger a discrete action such as saving or creating a resource.',
